@@ -25,7 +25,7 @@ Single page marketing site for the Xcortex AI agency. Next.js 16.4 App Router, R
 | JS budget | `pnpm check:bundle` (after build) |
 | Lighthouse | `pnpm lhci` (needs `pnpm start` running and `CHROME_PATH` set to system Chrome) |
 
-Playwright uses the system Chrome (`channel: 'chrome'`). Screenshot baselines in `tests/__screenshots__/` come from `legacy/`; never regenerate them unless told to. Kill servers by PID only.
+Playwright uses the system Chrome (`channel: 'chrome'`). Screenshot baselines in `tests/__screenshots__/` come from `legacy/`, except the redesigned sections listed in `fromNext` (`tests/parity.spec.ts`), saved from the new site with `pnpm exec playwright test --project=next --grep "<section>" --update-snapshots`; never regenerate any of them unless told to. Kill servers by PID only.
 
 ## File map
 
