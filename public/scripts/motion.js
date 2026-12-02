@@ -17,6 +17,17 @@
   }
   var anyObserverFired = false
 
+  // The live hero rings: fetched after load, so the photo stays the LCP and the HTML lists no extra script.
+  if (!reduce && w.matchMedia('(min-width: 768px)').matches) {
+    w.addEventListener('load', function () {
+      afterHydration(function () {
+        var s = d.createElement('script')
+        s.src = '/scripts/hero-ring.js'
+        d.body.appendChild(s)
+      })
+    }, { once: true })
+  }
+
   // SmoothScroll sets window.__hydrated and fires 'hydrated' once React has hydrated.
   function afterHydration(fn) {
     if (w.__hydrated) fn()
