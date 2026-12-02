@@ -638,3 +638,11 @@ html:not(.cv-off) main > footer {
   }
 }
 
+/* public/scripts/motion.js marks a looping scene .is-off while it is off screen; its loops wait there instead of
+   repainting unseen. The Architecture plates are scroll-driven, so only its packet pauses. */
+:is([data-flow], [data-sys], [data-map], #final-cta).is-off *,
+:is([data-flow], [data-sys], [data-map], #final-cta).is-off *::before,
+:is([data-flow], [data-sys], [data-map], #final-cta).is-off *::after,
+.arch-stage.is-off .arch-packet {
+  animation-play-state: paused;
+}
