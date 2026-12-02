@@ -303,3 +303,34 @@ html:not(.cv-off) main > footer {
   .arch-right .arch-lead::before { left: -3px; }
   .arch-left .arch-lead::before { right: -3px; }
 }
+@media (prefers-reduced-motion: no-preference) {
+  /* A light packet climbing the axis: data in at the bottom, action out at the top. */
+  .arch-packet {
+    display: block; position: absolute; left: 50%; top: 50%; width: 7px; height: 7px; margin: -3.5px 0 0 -3px; border-radius: 50%;
+    background: #0a0a0a; box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.95), 0 0 12px 3px rgba(0, 0, 0, 0.25);
+    animation: arch-packet 3.6s cubic-bezier(0.45, 0, 0.25, 1) infinite;
+  }
+  @keyframes arch-packet {
+    0% { transform: translateY(calc(var(--rise) * 1.5)); opacity: 0; }
+    12% { opacity: 1; }
+    88% { opacity: 1; }
+    100% { transform: translateY(calc(var(--rise) * -1.5)); opacity: 0; }
+  }
+  @supports (animation-timeline: view()) {
+    .arch-plate {
+      animation: arch-lift linear both; animation-timeline: --arch;
+      animation-range: cover calc(8% + var(--i) * 3%) cover calc(40% + var(--i) * 3%);
+    }
+    @keyframes arch-lift { from { transform: translateZ(calc((var(--i) - 1.5) * 13px)); } }
+    .arch-axis { transform-origin: 50% 50%; animation: arch-axis linear both; animation-timeline: --arch; animation-range: cover 8% cover 49%; }
+    @keyframes arch-axis { from { transform: scaleY(0.14); } }
+    @media (min-width: 1024px) {
+      .arch-label {
+        animation: arch-label linear both; animation-timeline: --arch;
+        animation-range: cover calc(26% + var(--i) * 4%) cover calc(40% + var(--i) * 4%);
+      }
+      @keyframes arch-label { from { opacity: 0; translate: var(--dx) 0; } }
+    }
+  }
+}
+
