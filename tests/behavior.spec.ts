@@ -493,3 +493,37 @@ test.describe('intro loader', () => {
   })
 })
 
+test.describe('hero rings', () => {
+  const ring = (page: Page) => page.locator('[data-hero-ring]')
+  const photo = (page: Page) => page.locator('section img').first()
+  const opacity = (l: ReturnType<Page['locator']>) =>
+    l.evaluate((e) => getComputedStyle(e).opacity)
+
+  test('the live rings fade in over the photo', async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 800 })
+    await page.goto('/')
+    await expect.poll(() => opacity(ring(page)), { timeout: 15000 }).toBe('1')
+    await expect.poll(() => opacity(photo(page))).toBe('0')
+  })
+
+  test('the photo stays under reduced motion', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    await page.setViewportSize({ width: 1280, height: 800 })
+    await page.goto('/')
+    await page.waitForLoadState('load')
+    await page.waitForTimeout(1500)
+    expect(await page.locator('script[src="/scripts/hero-ring.js"]').count()).toBe(0)
+    expect(await opacity(ring(page))).toBe('0')
+    expect(await opacity(photo(page))).toBe('1')
+  })
+
+  test('phones keep the photo', async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 812 })
+    await page.goto('/')
+    await page.waitForLoadState('load')
+    await page.waitForTimeout(1500)
+    expect(await page.locator('script[src="/scripts/hero-ring.js"]').count()).toBe(0)
+    expect(await opacity(ring(page))).toBe('0')
+  })
+})
+
