@@ -195,7 +195,7 @@ test.describe('with motion', () => {
     await waitMotion(page)
     await waitLenis(page)
     await page.evaluate(() => window.scrollTo(0, 300))
-    const img = page.locator('[data-scroll-speed="-1.5"]')
+    const img = page.locator('img[data-scroll-speed="-1.5"]')
     await expect(img).toHaveAttribute('style', /translate3d/)
     await expect(page.locator('h1[data-scroll-speed]')).toHaveAttribute(
       'style',
@@ -393,7 +393,9 @@ test.describe('reduced motion', () => {
         (e) => [e.style.transform, getComputedStyle(e).transform],
       ),
     )
+    // hero photo, hero ring canvas, h1
     expect(transforms).toEqual([
+      ['', 'none'],
       ['', 'none'],
       ['', 'none'],
     ])
@@ -447,7 +449,7 @@ test.describe('mobile width', () => {
         (e) => e.style.transform,
       ),
     )
-    expect(inline).toEqual(['', ''])
+    expect(inline).toEqual(['', '', '']) // hero photo, hero ring canvas, h1
   })
 })
 
@@ -490,3 +492,4 @@ test.describe('intro loader', () => {
     await expect(html).not.toHaveClass(/\bintro\b/)
   })
 })
+
