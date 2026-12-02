@@ -287,3 +287,19 @@ html:not(.cv-off) main > footer {
 .arch-packet { display: none; }
 .arch-labels { display: grid; gap: 1.5rem; margin-top: 1rem; }
 .arch-lead { display: none; }
+@media (min-width: 640px) { .arch-labels { grid-template-columns: 1fr 1fr; gap: 2rem 2.5rem; } }
+@media (min-width: 1024px) {
+  .arch-stage { --size: 240px; --gap: 108px; }
+  .arch-labels { display: contents; }
+  .arch-label {
+    position: absolute; top: calc(50% + (1.5 - var(--i)) * var(--rise)); width: 17rem;
+    display: flex; align-items: center; gap: 0.9rem; transform: translateY(-50%);
+  }
+  .arch-left { right: calc(50% + var(--size) * 0.707 + 1.25rem); flex-direction: row-reverse; text-align: right; --dx: -14px; }
+  .arch-right { left: calc(50% + var(--size) * 0.707 + 1.25rem); --dx: 14px; }
+  .arch-lead { display: block; flex: none; width: 3.5rem; height: 1px; background: linear-gradient(90deg, rgba(23, 23, 23, 0.35), rgba(23, 23, 23, 0.1)); position: relative; }
+  .arch-left .arch-lead { background: linear-gradient(270deg, rgba(23, 23, 23, 0.35), rgba(23, 23, 23, 0.1)); }
+  .arch-lead::before { content: ''; position: absolute; top: -2.5px; width: 6px; height: 6px; border-radius: 50%; background: #171717; box-shadow: 0 0 0 3px rgba(23, 23, 23, 0.08); }
+  .arch-right .arch-lead::before { left: -3px; }
+  .arch-left .arch-lead::before { right: -3px; }
+}
