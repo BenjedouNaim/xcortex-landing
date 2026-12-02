@@ -527,3 +527,40 @@ test.describe('hero rings', () => {
   })
 })
 
+test.describe('architecture layers', () => {
+  const stage = (page: Page) => page.locator('[data-arch]')
+  const lifts = (page: Page) =>
+    page.evaluate(() =>
+      document
+        .getAnimations()
+        .filter((a) => (a as CSSAnimation).animationName === 'arch-lift')
+        .map((a) => a.effect!.getComputedTiming().progress ?? 0),
+    )
+
+  test('four plates, one of them the AI layer, and every label in the HTML', async ({ request }) => {
+    const html = await (await request.get('/')).text()
+    expect(html.match(/class="arch-plate"/g)).toHaveLength(4)
+    expect(html).toContain('data-arch-plate="ai"')
+    for (const t of ['Data &amp; Retrieval', 'Intelligence &amp; Context', 'Logic &amp; Validation', 'Action &amp; Interfaces'])
+      expect(html).toContain(t)
+  })
+
+  test('the stack opens as it scrolls to the middle of the screen', async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 800 })
+    await page.goto('/')
+    await waitMotion(page)
+    await stage(page).evaluate((e) => e.scrollIntoView({ block: 'center' }))
+    await expect.poll(async () => Math.min(...(await lifts(page)))).toBeGreaterThan(0.95)
+  })
+
+  test('the stack rests open under reduced motion', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    await page.goto('/')
+    await stage(page).evaluate((e) => e.scrollIntoView({ block: 'center' }))
+    expect(await stage(page).evaluate((e) => e.getAnimations({ subtree: true }).length)).toBe(0)
+    await expect(page.locator('.arch-packet')).toBeHidden()
+    for (const t of ['Data & Retrieval', 'Action & Interfaces'])
+      await expect(stage(page).getByText(t, { exact: true })).toBeVisible()
+  })
+})
+
