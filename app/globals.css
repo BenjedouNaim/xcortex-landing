@@ -523,3 +523,36 @@ html:not(.cv-off) main > footer {
 .sys-comet { fill: none; stroke: #171717; stroke-width: 2.4; stroke-linecap: round; stroke-dasharray: 14 100; }
 .sys-halo { fill: none; stroke: #171717; stroke-width: 1.5; }
 
+@media (prefers-reduced-motion: no-preference) {
+  .js [data-sys].is-inview {
+    --e: cubic-bezier(0.4, 0, 0.2, 1);
+    & [data-s] { transform-box: fill-box; transform-origin: center; animation: 6s var(--e) infinite backwards; }
+    & [data-s='1'] { animation-name: sys-s1; }
+    & [data-s='2'] { animation-name: sys-s2; }
+    & [data-s='3'] { animation-name: sys-s3; }
+    & [data-s='4'] { animation-name: sys-s4; }
+    & [data-s='5'] { animation-name: sys-s5; }
+    & .sys-comet { display: block; animation: 6s cubic-bezier(0.45, 0, 0.25, 1) infinite backwards; }
+    & [data-r='1'] { animation-name: sys-r1; }
+    & [data-r='2'] { animation-name: sys-r2; }
+    & [data-r='3'] { animation-name: sys-r3; }
+    & [data-r='4'] { animation-name: sys-r4; }
+    & .sys-scan { display: block; animation: sys-scan 6s linear infinite; }
+    & .sys-trend { stroke-dasharray: 100; animation: sys-draw 6s var(--e) infinite; }
+    & .sys-halo { display: block; transform-box: fill-box; transform-origin: center; animation: sys-halo 2s cubic-bezier(0.2, 0.6, 0.3, 1) infinite; }
+    & .sys-orbit { animation: sys-orbit 30s linear infinite; }
+  }
+  @keyframes sys-s1 { 0%, 9% { opacity: 0; transform: scale(0.85); } 13%, 92% { opacity: 1; transform: scale(1); } 97%, 100% { opacity: 0; } }
+  @keyframes sys-s2 { 0%, 23% { opacity: 0; transform: scale(0.85); } 27%, 92% { opacity: 1; transform: scale(1); } 97%, 100% { opacity: 0; } }
+  @keyframes sys-s3 { 0%, 37% { opacity: 0; transform: scale(0.85); } 41%, 92% { opacity: 1; transform: scale(1); } 97%, 100% { opacity: 0; } }
+  @keyframes sys-s4 { 0%, 51% { opacity: 0; transform: scale(0.85); } 55%, 92% { opacity: 1; transform: scale(1); } 97%, 100% { opacity: 0; } }
+  @keyframes sys-s5 { 0%, 65% { opacity: 0; transform: scale(0.85); } 69%, 92% { opacity: 1; transform: scale(1); } 97%, 100% { opacity: 0; } }
+  @keyframes sys-r1 { 0%, 2% { stroke-dashoffset: 14; opacity: 0; } 3% { opacity: 1; } 16% { stroke-dashoffset: -100; opacity: 1; } 17%, 100% { stroke-dashoffset: -100; opacity: 0; } }
+  @keyframes sys-r2 { 0%, 16% { stroke-dashoffset: 14; opacity: 0; } 17% { opacity: 1; } 30% { stroke-dashoffset: -100; opacity: 1; } 31%, 100% { stroke-dashoffset: -100; opacity: 0; } }
+  @keyframes sys-r3 { 0%, 30% { stroke-dashoffset: 14; opacity: 0; } 31% { opacity: 1; } 44% { stroke-dashoffset: -100; opacity: 1; } 45%, 100% { stroke-dashoffset: -100; opacity: 0; } }
+  @keyframes sys-r4 { 0%, 44% { stroke-dashoffset: 14; opacity: 0; } 45% { opacity: 1; } 58% { stroke-dashoffset: -100; opacity: 1; } 59%, 100% { stroke-dashoffset: -100; opacity: 0; } }
+  @keyframes sys-scan { 0%, 2% { opacity: 0; transform: translateY(0); } 4% { opacity: 1; } 40% { opacity: 1; transform: translateY(102px); } 44%, 100% { opacity: 0; transform: translateY(102px); } }
+  @keyframes sys-draw { 0%, 4% { stroke-dashoffset: 100; } 70%, 92% { stroke-dashoffset: 0; } 97% { stroke-dashoffset: 0; opacity: 0; } 100% { stroke-dashoffset: 100; opacity: 0; } }
+  @keyframes sys-halo { 0% { opacity: 0.5; transform: scale(1); } 100% { opacity: 0; transform: scale(1.9); } }
+  @keyframes sys-orbit { to { stroke-dashoffset: -60; } }
+}
