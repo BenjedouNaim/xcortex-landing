@@ -560,3 +560,29 @@ html:not(.cv-off) main > footer {
    which shifts every screenshot below it by a fraction of a pixel. These offsets put the next section back on
    legacy's grid. Drop them once Solutions (the last legacy-sourced section below) is re-baselined from the new site. */
 @media (max-width: 1023px) { #systems { padding-bottom: calc(5rem + 0.5px); } }
+/* Workflow timeline (components/sections/Workflow.tsx).
+   Each step draws its own track to the next one (::before) and the fill over it (::after): down the left on
+   phones, across from lg. Resting state is the finished timeline; with scroll-driven animations and motion
+   allowed, the fills run one after another (phones: as each step reaches mid-screen; lg: while the row is fully in
+   view) and each node lights as its fill arrives, then the "iterate" loop draws from 04 back to 02. */
+.wf { position: relative; view-timeline: --wf block; }
+.wf-steps { display: grid; gap: 2.5rem; }
+.wf-step { position: relative; display: grid; grid-template-columns: 48px 1fr; gap: 1.25rem; align-items: start; }
+.wf-step:not(:last-child)::before,
+.wf-step:not(:last-child)::after {
+  content: ''; position: absolute; left: 23.5px; top: 24px; width: 1px; height: calc(100% + 2.5rem);
+}
+.wf-step:not(:last-child)::before { background: repeating-linear-gradient(180deg, #d4d4d4 0 4px, transparent 4px 8px); }
+.wf-step:not(:last-child)::after { background: #171717; transform-origin: top; }
+.wf-node {
+  position: relative; z-index: 1; display: flex; align-items: center; justify-content: center; width: 48px; height: 48px;
+  border-radius: 50%; border: 1px solid #262626; background: linear-gradient(180deg, #262626, #000); color: #fff;
+  box-shadow: 0 12px 26px -14px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.3), 0 0 0 6px #fff;
+}
+.wf-body { padding-top: 10px; }
+.wf-tag {
+  margin-top: 1rem; display: inline-flex; align-items: center; gap: 0.5rem; border-radius: 9999px; border: 1px solid #e5e5e5;
+  background: #f5f5f5; padding: 6px 12px; font-family: var(--font-mono); font-size: 11px; line-height: 16px; color: #0a0a0a;
+}
+.wf-loop, .wf-loop-label { display: none; }
+
