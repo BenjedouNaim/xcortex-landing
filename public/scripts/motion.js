@@ -91,6 +91,20 @@
       })
     }
 
+    // ── Looping scenes pause off screen ───────────────────────────────────
+    // Once revealed they loop forever; off screen that is style and paint work for nothing, and under smooth scroll
+    // every frame of main-thread work shows up as scroll lag. globals.css pauses an `.is-off` scene's animations.
+    if (!reduce) {
+      var loops = new IntersectionObserver(function (entries) {
+        entries.forEach(function (e) {
+          e.target.classList.toggle('is-off', !e.isIntersecting)
+        })
+      }, { rootMargin: '200px 0px' })
+      all('[data-flow],[data-sys],[data-map],.arch-stage,#final-cta').forEach(function (el) {
+        loops.observe(el)
+      })
+    }
+
     // ── Scroll progress hairline (legacy 522) and active nav link (legacy 537) ──
     // The scroll handler only reads cached numbers and writes a transform; layout is measured again when the page size changes.
     var progress = byId('xcx-progress-bar')
