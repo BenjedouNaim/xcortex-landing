@@ -166,26 +166,6 @@ nav a[data-nav-link].is-active::after {
   scroll-margin-top: 7.5rem;
 }
 
-@keyframes auraConnectionFlow {
-  0% {
-    transform: translateX(-14rem);
-    opacity: 0;
-  }
-
-  12% {
-    opacity: 1;
-  }
-
-  88% {
-    opacity: 1;
-  }
-
-  100% {
-    transform: translateX(calc(100vw + 14rem));
-    opacity: 0;
-  }
-}
-
 @keyframes auraFinalFloatOne {
   0%,
   100% {
