@@ -10,12 +10,12 @@ declare global {
   }
 }
 
-// Legacy used Locomotive with lerp 0.08 and smooth mode off under reduced motion and below 768px (legacy/main.js 339).
+// Legacy used Locomotive with lerp 0.08; 0.12 here settles about a third sooner, since 0.08 read as laggy (owner, 2026-12-02). Smooth mode is off under reduced motion and below 768px (legacy/main.js 339).
 // Parallax follows Locomotive v4 Smooth.js: speed = data-scroll-speed / 10,
 // translateY = (scrollY + viewportHeight / 2 - elementMiddle) * -speed.
 // Starts Lenis and parallax; the returned function undoes both.
 function start() {
-  const lenis = new Lenis({ lerp: 0.08, autoRaf: true })
+  const lenis = new Lenis({ lerp: 0.12, autoRaf: true })
   const els = [...document.querySelectorAll<HTMLElement>('[data-scroll-speed]')]
   const speeds = els.map((el) => parseFloat(el.dataset.scrollSpeed!) / 10)
   let middles: number[] = []
