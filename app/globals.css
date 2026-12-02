@@ -560,6 +560,10 @@ html:not(.cv-off) main > footer {
    which shifts every screenshot below it by a fraction of a pixel. These offsets put the next section back on
    legacy's grid. Drop them once Solutions (the last legacy-sourced section below) is re-baselined from the new site. */
 @media (max-width: 1023px) { #systems { padding-bottom: calc(5rem + 0.5px); } }
+/* Same for Workflow from lg up: the page above it ends on .48 of a pixel where legacy ends on .53, so later sections
+   would round the other way. */
+@media (min-width: 1024px) { #workflow { padding-bottom: calc(5rem + 0.5px); } }
+
 /* Workflow timeline (components/sections/Workflow.tsx).
    Each step draws its own track to the next one (::before) and the fill over it (::after): down the left on
    phones, across from lg. Resting state is the finished timeline; with scroll-driven animations and motion
