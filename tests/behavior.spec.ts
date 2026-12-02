@@ -607,3 +607,36 @@ test.describe('scale map', () => {
   })
 })
 
+test.describe('systems diagrams', () => {
+  const cards = (page: Page) => page.locator('#systems [data-sys]')
+
+  test('six cards, each with a diagram and its tags', async ({ request }) => {
+    const html = await (await request.get('/')).text()
+    for (const t of ['Understand', 'Decide', 'Act', 'Build', 'Connect', 'Evolve']) expect(html).toContain(`>${t}<`)
+    expect(html.match(/class="sys-svg"/g)?.length).toBe(6)
+  })
+
+  test('the diagrams loop once their card is in view', async ({ page }) => {
+    await page.goto('/')
+    await waitMotion(page)
+    const first = cards(page).first()
+    await first.evaluate(async (e) => {
+      e.scrollIntoView({ block: 'center' })
+      await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)))
+      e.scrollIntoView({ block: 'center' })
+    })
+    await expect(first).toHaveClass(/is-inview/)
+    await expect.poll(() => first.evaluate((e) => e.getAnimations({ subtree: true }).length)).toBeGreaterThan(0)
+  })
+
+  test('the diagrams rest finished under reduced motion', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    await page.goto('/')
+    await cards(page).last().evaluate((e) => e.scrollIntoView({ block: 'center' }))
+    await page.waitForTimeout(500)
+    expect(await page.locator('#systems').evaluate((e) => e.getAnimations({ subtree: true }).length)).toBe(0)
+    await expect(page.locator('#systems .sys-comet').first()).toBeHidden()
+    expect(await page.locator('#systems .sys-trend').evaluate((e) => getComputedStyle(e).strokeDasharray)).toBe('none')
+  })
+})
+
