@@ -34,6 +34,7 @@ Playwright uses the system Chrome (`channel: 'chrome'`). Screenshot baselines in
 - `app/globals.css`: Tailwind import, `@theme` fonts, and all ported legacy CSS (reveals, hero pill, FAQ, progress bar, keyframes, reduced motion).
 - `app/robots.ts`, `sitemap.ts`, `manifest.ts`, `opengraph-image.png`, `icon.png`, `apple-icon.png`: SEO and icon routes.
 - `components/sections/*.tsx`: one server component per section, in page order: Header, Hero, Capabilities, Systems, Workflow, Solutions, Architecture, Approach (principles + FAQ), FinalCta (includes contact), Footer (rendered inside `<main>`).
+- `components/sections/SystemDiagrams.tsx`: the six looping SVG diagrams on the Systems cards (styles: "Systems diagrams").
 - `components/Icon.tsx`: Solar icons rendered to inline SVG at build time (`<Icon icon="solar:name" />`).
 - `components/JsonLd.tsx`: one JSON-LD `@graph` (Organization, WebSite, Service per solution, FAQPage) built from `content/`.
 - `components/client/SmoothScroll.tsx`: Lenis smooth scroll and `data-scroll-speed` parallax; off below 768px and under reduced motion. Exposes `window.__lenis`.
