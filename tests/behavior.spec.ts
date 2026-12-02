@@ -640,3 +640,38 @@ test.describe('systems diagrams', () => {
   })
 })
 
+test.describe('workflow timeline', () => {
+  const tl = (page: Page) => page.locator('div[data-wf]')
+  const nodeBg = (page: Page, i: number) =>
+    tl(page).locator('.wf-node').nth(i).evaluate((e) => getComputedStyle(e).backgroundImage)
+
+  test('four steps with their outcome tags', async ({ request }) => {
+    const html = await (await request.get('/')).text()
+    for (const t of ['Context defined', 'System designed', 'System built', 'System evolving']) expect(html).toContain(t)
+  })
+
+  test('steps light up in order as the timeline scrolls through', async ({ page }) => {
+    await page.goto('/')
+    await waitMotion(page)
+    const at = (f: number) =>
+      tl(page).evaluate((e, f) => {
+        const top = e.getBoundingClientRect().top + window.scrollY
+        // cover progress p: element top sits at innerHeight - p * (innerHeight + height)
+        const y = top - innerHeight + f * (innerHeight + e.getBoundingClientRect().height)
+        ;(window as unknown as { __lenis?: { scrollTo: (y: number, o: object) => void } }).__lenis?.scrollTo(y, { immediate: true })
+        scrollTo(0, y)
+      }, f)
+    await at(0.2)
+    await expect.poll(() => nodeBg(page, 3)).toBe('none')
+    await at(0.8)
+    await expect.poll(() => nodeBg(page, 3)).not.toBe('none')
+  })
+
+  test('the timeline rests complete under reduced motion', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    await page.goto('/')
+    await tl(page).evaluate((e) => e.scrollIntoView({ block: 'start' }))
+    for (let i = 0; i < 4; i++) expect(await nodeBg(page, i)).not.toBe('none')
+    expect(await page.locator('#workflow').evaluate((e) => e.getAnimations({ subtree: true }).length)).toBe(0)
+  })
+})
