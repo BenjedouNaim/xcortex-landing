@@ -586,3 +586,21 @@ html:not(.cv-off) main > footer {
 }
 .wf-loop, .wf-loop-label { display: none; }
 
+@media (min-width: 1024px) {
+  .wf { margin-top: 4.5rem; }
+  .wf-steps { grid-template-columns: repeat(4, 1fr); gap: 2rem; }
+  .wf-step { grid-template-columns: 1fr; justify-items: center; text-align: center; gap: 1.5rem; }
+  .wf-step:not(:last-child)::before,
+  .wf-step:not(:last-child)::after { left: 50%; top: 31.5px; width: calc(100% + 2rem); height: 1px; }
+  .wf-step:not(:last-child)::before { background: repeating-linear-gradient(90deg, #d4d4d4 0 4px, transparent 4px 8px); }
+  .wf-step:not(:last-child)::after { transform-origin: left; }
+  .wf-node { width: 64px; height: 64px; }
+  .wf-body { padding-top: 0; max-width: 16rem; }
+  .wf-loop { display: block; position: absolute; left: calc(37.5% + 0.25rem); top: -50px; width: 50%; height: 52px; overflow: visible; }
+  .wf-loop path { fill: none; stroke: #737373; stroke-width: 1; }
+  .wf-loop-label {
+    display: block; position: absolute; left: 62.5%; top: -60px; translate: -50% 0; padding: 0 8px; background: #fff;
+    font-family: var(--font-mono); font-size: 10px; line-height: 14px; color: #737373;
+  }
+}
+
