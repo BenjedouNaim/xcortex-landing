@@ -1,4 +1,4 @@
-// Port of the motion in legacy/main.js: reveal, stagger, counters, principles, active nav, progress hairline, hero pill, anchors, FAQ.
+// Port of the motion in legacy/main.js: reveal, stagger, principles, active nav, progress hairline, hero pill, anchors, FAQ.
 // Loaded as a plain deferred script, so it runs at parse time without waiting for React. Anything that edits markup React
 // also renders waits for hydration (afterHydration), because React logs a mismatch if it finds the server HTML already changed.
 ;(function () {
@@ -77,33 +77,6 @@
       setTimeout(function () {
         if (!anyObserverFired) showAll()
       }, 3000)
-    }
-
-    // ── Counters (legacy 562) ──────────────────────────────────────────────
-    function counter(el, instant) {
-      var target = parseFloat(el.getAttribute('data-counter-target'))
-      var suffix = el.getAttribute('data-counter-suffix') || ''
-      var decimals = parseInt(el.getAttribute('data-counter-decimals') || '0', 10)
-      var set = function (n) {
-        el.textContent = n.toFixed(decimals) + suffix
-      }
-      if (instant) return set(target)
-      var t0
-      set(0)
-      requestAnimationFrame(function step(ts) {
-        t0 = t0 || ts
-        var p = Math.min((ts - t0) / 1200, 1)
-        set(target * (1 - Math.pow(1 - p, 3)))
-        if (p < 1) requestAnimationFrame(step)
-      })
-    }
-    var counters = all('[data-counter]')
-    if (reduce) {
-      counters.forEach(function (el) {
-        counter(el, true)
-      })
-    } else {
-      watch(counters, { threshold: 0.5 }, counter)
     }
 
     // ── Principles cascade (legacy 624) ────────────────────────────────────
