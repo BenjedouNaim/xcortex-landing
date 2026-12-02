@@ -13,9 +13,13 @@ const sections = [
   'workflow',
   'solutions',
   'architecture',
+  'scale',
   'approach',
   'final-cta',
 ]
+// Redesigned or new on the new site (Architecture, Scale), and the sections below them, whose positions they shifted:
+// their baselines were saved from `next`, so `pnpm test:baseline` (the legacy project) must not overwrite them.
+const fromNext = new Set(['capabilities', 'systems', 'workflow', 'architecture', 'scale', 'approach', 'final-cta'])
 
 async function settle(page: Page) {
   await page.goto('/')
@@ -81,6 +85,10 @@ for (const { w, h } of viewports) {
 
     sections.forEach((name, i) => {
       test(`section ${i + 1} ${name}`, async ({ page }) => {
+        test.skip(
+          test.info().project.name === 'legacy' && fromNext.has(name),
+          'baseline comes from the redesign',
+        )
         await settle(page)
         await page.addStyleTag({
           content:
