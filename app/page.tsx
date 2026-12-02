@@ -6,6 +6,7 @@ import { Systems } from '@/components/sections/Systems'
 import { Workflow } from '@/components/sections/Workflow'
 import { Solutions } from '@/components/sections/Solutions'
 import { Architecture } from '@/components/sections/Architecture'
+import { Scale } from '@/components/sections/Scale'
 import { Approach } from '@/components/sections/Approach'
 import { FinalCta } from '@/components/sections/FinalCta'
 import { Footer } from '@/components/sections/Footer'
@@ -29,6 +30,7 @@ export default function Page() {
         <Workflow />
         <Solutions />
         <Architecture />
+        <Scale />
         <Approach />
         <FinalCta />
         <Footer />
