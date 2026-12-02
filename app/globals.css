@@ -556,3 +556,7 @@ html:not(.cv-off) main > footer {
   @keyframes sys-halo { 0% { opacity: 0.5; transform: scale(1); } 100% { opacity: 0; transform: scale(1.9); } }
   @keyframes sys-orbit { to { stroke-dashoffset: -60; } }
 }
+/* Parity only: the new cards end Systems on a different sub-pixel than legacy did (both 375 and 768 land half a pixel off),
+   which shifts every screenshot below it by a fraction of a pixel. These offsets put the next section back on
+   legacy's grid. Drop them once Solutions (the last legacy-sourced section below) is re-baselined from the new site. */
+@media (max-width: 1023px) { #systems { padding-bottom: calc(5rem + 0.5px); } }
