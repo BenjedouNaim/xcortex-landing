@@ -252,6 +252,62 @@ html:not(.cv-off) main > footer {
 .xl-count { font-size: 12px; letter-spacing: .24em; color: rgba(255,255,255,.85); font-variant-numeric: tabular-nums; }
 .xl-track { width: 120px; height: 1px; background: rgba(255,255,255,.18); overflow: hidden; }
 .xl-fill { width: 100%; height: 100%; background: #fff; transform: scaleX(0); transform-origin: left; }
+
+/* ── Capabilities flow: sources → layered intelligence → actions (components/sections/Flow.tsx) ──
+   From lg up the stage is one 1000 x 530 box (scene y 70-600) (aspect-ratio + container units), so the TSX % positions and the SVG
+   viewBox line up. The resting state is the finished scene (wires, labels, sparklines); with motion allowed and
+   the scene in view, one 7s loop plays: tiles 0-14%, wires in 9-32%, stack opens 26-48%, wires out 40-65%,
+   labels and sparklines land 57/60/63%, hold to 96%. */
+.flow-stage { --size: 150px; --gap: 30px; position: relative; container-type: inline-size; margin-top: 2.5rem; display: grid; gap: 2.5rem; }
+.flow-floor, .flow-wires { display: none; }
+.flow-head { max-width: 22rem; margin-inline: auto; text-align: center; }
+.flow-step { display: flex; align-items: center; gap: 0.6rem; font-family: var(--font-mono); font-size: 11px; line-height: 16px; color: #737373; justify-content: center; }
+.flow-step::before, .flow-step::after { content: ''; width: 2.5rem; height: 1px; background: #e5e5e5; }
+.flow-title { margin-top: 0.5rem; font-size: 1.25rem; line-height: 1.75rem; letter-spacing: -0.025em; color: #0a0a0a; }
+.flow-sub { margin-top: 2px; font-size: 0.875rem; line-height: 1.375rem; font-weight: 300; color: #737373; }
+.flow-sources { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.75rem; margin-top: 1.25rem; }
+.flow-tile {
+  display: flex; align-items: center; justify-content: center; width: 48px; height: 48px; border-radius: 28%;
+  font-size: 22px; color: #171717; background: linear-gradient(180deg, #fff, #f7f7f7); border: 1px solid #e5e5e5;
+  box-shadow: 0 12px 24px -14px rgba(0, 0, 0, 0.3), inset 0 1px 0 #fff;
+}
+/* 230.5px: keeps the section's height on the same half pixel as legacy's, so the phone screenshots of every
+   section below stay on the same sub-pixel grid as their baselines. */
+.flow-core { position: relative; height: 230.5px; }
+.flow-stack {
+  position: absolute; left: 50%; top: 50%; width: var(--size); height: var(--size);
+  margin: calc(var(--size) / -2) 0 0 calc(var(--size) / -2);
+  transform: rotateX(58deg) rotateZ(45deg); transform-style: preserve-3d;
+}
+.flow-plate { position: absolute; inset: 0; transform-style: preserve-3d; transform: translateZ(calc((var(--i) - 1.5) * var(--gap))); }
+.flow-plate > span { position: absolute; inset: 0; border-radius: 20%; }
+.flow-edge { transform: translateZ(-4px); background: rgba(212, 212, 212, 0.55); }
+.flow-face {
+  display: flex; align-items: center; justify-content: center;
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.92), rgba(240, 240, 240, 0.62) 55%, rgba(220, 220, 220, 0.5));
+  box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.95), 0 0 0 1px rgba(0, 0, 0, 0.07), 22px 22px 44px -20px rgba(0, 0, 0, 0.28);
+}
+.flow-plate[data-base] .flow-edge { transform: translateZ(-14px); background: #000; box-shadow: 0 0 0 1.5px rgba(255, 255, 255, 0.7); }
+.flow-plate[data-base] .flow-face {
+  background: linear-gradient(135deg, #3a3a3a, #121212 45%, #050505);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.16), inset 0 0 0 9px #0a0a0a, inset 0 0 0 10px rgba(255, 255, 255, 0.12), 28px 28px 56px -18px rgba(0, 0, 0, 0.5);
+}
+.flow-star { width: 24%; transform: rotate(-45deg); fill: #171717; }
+.flow-plate[data-base] .flow-star { width: 11%; fill: #fff; filter: drop-shadow(0 0 4px rgba(255, 255, 255, 0.8)); }
+.flow-actions { display: grid; gap: 0.75rem; margin: 1.25rem auto 0; max-width: 22rem; }
+.flow-card {
+  display: flex; align-items: center; gap: 0.75rem; padding: 11px 14px; border-radius: 1rem; background: #fff;
+  border: 1px solid #e5e5e5; box-shadow: 0 16px 32px -20px rgba(0, 0, 0, 0.3), inset 0 1px 0 #fff;
+}
+.flow-card-icon { display: flex; flex: none; align-items: center; justify-content: center; width: 30px; height: 30px; border-radius: 50%; background: #0a0a0a; color: #fff; font-size: 16px; }
+.flow-spark { flex: none; width: 44px; margin-left: auto; fill: none; stroke: #171717; stroke-width: 1.25; stroke-linecap: round; }
+.flow-base { fill: none; stroke: rgba(23, 23, 23, 0.26); stroke-width: 1.1; }
+.flow-comet { display: none; fill: none; stroke: #171717; stroke-width: 2.2; stroke-linecap: round; stroke-dasharray: 14 100; }
+.flow-knot, .flow-speck { fill: #171717; }
+.flow-floor ellipse { fill: none; stroke: rgba(23, 23, 23, 0.09); stroke-width: 1; }
+.flow-floor .flow-orbit { stroke: rgba(23, 23, 23, 0.45); stroke-width: 1.6; stroke-dasharray: 0.1 9; stroke-linecap: round; }
+.flow-halo { display: none; }
+
 /* Architecture layers (components/sections/Architecture.tsx).
    Four plates in one CSS 3D stack, no perspective, so plate i sits exactly (1.5 - i) * gap * sin(58deg) above the
    stack's centre and the labels and axis can be placed with plain calc(). The resting state is the open stack;
