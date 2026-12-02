@@ -252,3 +252,38 @@ html:not(.cv-off) main > footer {
 .xl-count { font-size: 12px; letter-spacing: .24em; color: rgba(255,255,255,.85); font-variant-numeric: tabular-nums; }
 .xl-track { width: 120px; height: 1px; background: rgba(255,255,255,.18); overflow: hidden; }
 .xl-fill { width: 100%; height: 100%; background: #fff; transform: scaleX(0); transform-origin: left; }
+/* Architecture layers (components/sections/Architecture.tsx).
+   Four plates in one CSS 3D stack, no perspective, so plate i sits exactly (1.5 - i) * gap * sin(58deg) above the
+   stack's centre and the labels and axis can be placed with plain calc(). The resting state is the open stack;
+   only browsers with scroll-driven animations, with motion allowed, start it collapsed and open it on scroll. */
+.arch-stage { --size: 170px; --gap: 64px; --rise: calc(var(--gap) * 0.848); position: relative; view-timeline: --arch block; }
+.arch-view { position: relative; height: round(var(--size) * 0.75 + var(--rise) * 3 + 90px, 1px); }
+.arch-stack {
+  position: absolute; left: 50%; top: 50%; width: var(--size); height: var(--size);
+  margin: calc(var(--size) / -2) 0 0 calc(var(--size) / -2);
+  transform: rotateX(58deg) rotateZ(45deg); transform-style: preserve-3d;
+}
+.arch-plate { position: absolute; inset: 0; transform-style: preserve-3d; transform: translateZ(calc((var(--i) - 1.5) * var(--gap))); }
+.arch-plate > span { position: absolute; inset: 0; border-radius: 18%; }
+.arch-edge { transform: translateZ(-9px); background: linear-gradient(135deg, #e5e5e5, #a3a3a3); }
+.arch-face {
+  background: linear-gradient(135deg, #fff 0%, #f7f7f7 45%, #e8e8e8 100%);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.9), 0 0 0 1px rgba(0, 0, 0, 0.06), 26px 26px 50px -20px rgba(0, 0, 0, 0.2);
+}
+.arch-face::after {
+  content: ''; position: absolute; left: 50%; top: 50%; width: 8px; height: 8px; margin: -4px; border-radius: 50%;
+  background: #171717; box-shadow: 0 0 0 5px rgba(23, 23, 23, 0.07);
+}
+[data-arch-plate='ai'] .arch-edge { background: #000; }
+[data-arch-plate='ai'] .arch-face {
+  background: linear-gradient(135deg, #404040 0%, #171717 40%, #050505 100%);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.14), 26px 26px 50px -16px rgba(0, 0, 0, 0.45);
+}
+[data-arch-plate='ai'] .arch-face::after { background: #fff; box-shadow: 0 0 0 5px rgba(255, 255, 255, 0.12), 0 0 16px rgba(255, 255, 255, 0.7); }
+.arch-axis {
+  position: absolute; left: 50%; top: calc(50% - var(--rise) * 1.5); height: calc(var(--rise) * 3);
+  border-left: 1px dashed rgba(23, 23, 23, 0.28);
+}
+.arch-packet { display: none; }
+.arch-labels { display: grid; gap: 1.5rem; margin-top: 1rem; }
+.arch-lead { display: none; }
