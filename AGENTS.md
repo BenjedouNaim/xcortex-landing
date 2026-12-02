@@ -52,7 +52,7 @@ Legacy sections in `legacy/index.html`: header 44-126, hero 134-257, capabilitie
 - Tailwind v3 to v4 traps already handled, keep them: opacity modifiers off the v3 step-5 scale (`bg-white/84`, `/72`, `/16`...) are removed because v3 never generated them; a base `leading-*` next to a responsive `md:text-*` gets a matching `md:leading-*` (v3 let the responsive size reset line height); renamed utilities (`shadow-sm`→`shadow-xs`, `rounded`→`rounded-sm`, `bg-gradient-to-*`→`bg-linear-to-*`, `backdrop-blur-sm`→`backdrop-blur-xs`); a base rule keeps bare `border` gray-200.
 - Fonts: use `font-sans` / `font-mono`, never literal font-family classes.
 - Every hidden starting state in CSS is scoped under `.js`, so the page reads fully with JavaScript off.
-- Motion hooks the script relies on: `data-aura-reveal`, `data-aura-delay`, `data-aura-stagger`, `data-scroll-speed`, `data-nav-link`, `data-nav-section`, `data-counter*`, `.principle-item`, and the hero/FAQ ids. Keep them when editing markup.
+- Motion hooks the script relies on: `data-aura-reveal`, `data-aura-delay`, `data-aura-stagger`, `data-scroll-speed`, `data-nav-link`, `data-nav-section`, `.principle-item`, and the hero/FAQ ids. Keep them when editing markup.
 - Server components by default; client JS only where state is unavoidable. JS budget and Lighthouse targets are in AC-5 and AC-6.
 - Contact links use `mailto:${site.email}`; never hardcode an email.
 - Never commit, push or deploy without the owner's OK. Branch: `nextjs-migration`. Do not merge to the branch GitHub Pages serves before DNS cutover (the root files moved to `legacy/`).
