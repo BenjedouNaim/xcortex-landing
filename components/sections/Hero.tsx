@@ -16,6 +16,13 @@ export function Hero() {
           data-scroll-speed="-1.5"
           className="h-full w-full object-cover object-[75%_center] opacity-90 select-none lg:object-right lg:opacity-100"
         />
+        {/* Live rings (public/scripts/hero-ring.js). Empty and transparent until the script fades it in over the photo. */}
+        <canvas
+          data-hero-ring
+          data-scroll-speed="-1.5"
+          aria-hidden="true"
+          className="absolute inset-0 h-full w-full opacity-0"
+        />
         <div className="absolute inset-0 bg-linear-to-r from-white via-white/90 to-transparent lg:w-3/5 lg:via-white/70"></div>
         <div className="absolute inset-0 bg-linear-to-b from-white/90 via-white/40 to-white lg:hidden"></div>
       </div>
