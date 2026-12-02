@@ -604,3 +604,33 @@ html:not(.cv-off) main > footer {
   }
 }
 
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .js .wf-step:not(:last-child)::after {
+      animation: wf-fill-y linear both; animation-timeline: --wf;
+      /* Phones: step i lights as it reaches the middle of the screen. */
+      animation-range: cover calc(26% + var(--i) * 12%) cover calc(38% + var(--i) * 12%);
+    }
+    .js .wf-node, .js .wf-body {
+      animation: wf-node linear both; animation-timeline: --wf;
+      animation-range: cover calc(25% + var(--i) * 12%) cover calc(27% + var(--i) * 12%);
+    }
+    .js .wf-body { animation-name: wf-body; }
+    @keyframes wf-fill-y { from { transform: scaleY(0); } }
+    @keyframes wf-fill-x { from { transform: scaleX(0); } }
+    @keyframes wf-node { from { background: #fff; color: #a3a3a3; border-color: #d4d4d4; box-shadow: 0 0 0 6px #fff; } }
+    @keyframes wf-body { from { opacity: 0.35; } }
+    @media (min-width: 1024px) {
+      /* lg: the row is shorter than the screen, so it plays while fully in view (contain) and is done by the time
+         it reaches the middle. */
+      .js .wf-step:not(:last-child)::after {
+        animation-name: wf-fill-x; animation-range: contain calc(var(--i) * 10%) contain calc(10% + var(--i) * 10%);
+      }
+      .js .wf-node, .js .wf-body { animation-range: contain calc(var(--i) * 10% - 1%) contain calc(var(--i) * 10% + 1%); }
+      .js .wf-loop path { stroke-dasharray: 100; animation: wf-loop linear both; animation-timeline: --wf; animation-range: contain 32% contain 42%; }
+      .js .wf-loop-label { animation: wf-body linear both; animation-timeline: --wf; animation-range: contain 36% contain 40%; }
+      @keyframes wf-loop { from { stroke-dashoffset: 100; } to { stroke-dashoffset: 0; } }
+    }
+  }
+}
+
