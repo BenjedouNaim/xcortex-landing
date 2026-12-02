@@ -493,6 +493,75 @@ test.describe('intro loader', () => {
   })
 })
 
+test.describe('capabilities flow', () => {
+  const flow = (page: Page) => page.locator('[data-flow]')
+  const scrollFlowIn = (page: Page) =>
+    flow(page).evaluate((e) => e.scrollIntoView({ block: 'center' }))
+  const animationCount = (page: Page) =>
+    flow(page).evaluate((e) => e.getAnimations({ subtree: true }).length)
+
+  test('flow plays once in view', async ({ page }) => {
+    await page.goto('/')
+    await waitMotion(page)
+    await scrollFlowIn(page)
+    await expect(flow(page)).toHaveClass(/is-inview/)
+    await expect.poll(() => animationCount(page)).toBeGreaterThan(0)
+  })
+
+  test('the real labels replace the pending dots as the beams arrive', async ({
+    page,
+  }) => {
+    await page.goto('/')
+    await waitMotion(page)
+    await scrollFlowIn(page)
+    for (const label of ['Executed', 'Synced', 'Verified']) {
+      const real = flow(page).getByText(label, { exact: true })
+      await expect
+        .poll(() => real.evaluate((e) => getComputedStyle(e).opacity), {
+          timeout: 8000,
+        })
+        .toBe('1')
+    }
+  })
+
+  test('flow is static under reduced motion', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    await page.goto('/')
+    await scrollFlowIn(page)
+    await page.waitForTimeout(500)
+    expect(await animationCount(page)).toBe(0)
+    for (const sel of ['.flow-comet', '[data-flow-pend]', '.flow-halo']) {
+      const decor = flow(page).locator(sel)
+      expect(await decor.count()).toBeGreaterThan(0)
+      for (const el of await decor.all()) await expect(el).toBeHidden()
+    }
+    for (const label of ['Executed', 'Synced', 'Verified'])
+      await expect(flow(page).getByText(label, { exact: true })).toBeVisible()
+  })
+
+  test('sources, the stack and the actions share one stage from lg up; phones stack them', async ({ page }) => {
+    await page.goto('/')
+    await expect(flow(page).locator('.flow-tile')).toHaveCount(5)
+    await expect(flow(page).locator('.flow-plate')).toHaveCount(4)
+    await expect(flow(page).locator('.flow-card')).toHaveCount(3)
+    await expect(flow(page).locator('.flow-wires')).toBeVisible()
+    const stage = await flow(page).locator('.flow-stage').boundingBox()
+    for (const el of await flow(page).locator('.flow-tile, .flow-card').all()) {
+      const b = (await el.boundingBox())!
+      expect(b.x >= stage!.x - 1 && b.x + b.width <= stage!.x + stage!.width + 1).toBe(true)
+    }
+    await page.setViewportSize({ width: 375, height: 812 })
+    await expect(flow(page).locator('.flow-wires')).toBeHidden()
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(375)
+  })
+
+  test('final labels exist without animation', async ({ request }) => {
+    const html = await (await request.get('/')).text()
+    for (const label of ['Executed', 'Synced', 'Verified'])
+      expect(html).toContain(`>${label}<`)
+  })
+})
+
 test.describe('hero rings', () => {
   const ring = (page: Page) => page.locator('[data-hero-ring]')
   const photo = (page: Page) => page.locator('section img').first()
