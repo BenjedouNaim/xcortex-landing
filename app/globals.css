@@ -335,6 +335,71 @@ html:not(.cv-off) main > footer {
 }
 @media (min-width: 1024px) and (max-width: 1199px) { .flow-spark { display: none; } }
 
+@media (prefers-reduced-motion: no-preference) {
+  .js [data-flow].is-inview {
+    --d: 7s;
+    --e: cubic-bezier(0.4, 0, 0.2, 1);
+    & .flow-tile { animation: flow-tile var(--d) var(--e) calc(var(--i) * 0.12s) infinite backwards; }
+    & .flow-comet { display: block; animation: flow-beam var(--d) cubic-bezier(0.45, 0, 0.25, 1) infinite backwards; }
+    & .flow-base { animation: flow-wire var(--d) var(--e) infinite backwards; }
+    & .flow-in > * { animation-delay: calc(0.6s + var(--i) * 0.12s); }
+    & .flow-out > * { animation-delay: calc(2.8s + var(--i) * 0.21s); }
+    & .flow-plate { animation: flow-spread var(--d) var(--e) infinite; }
+    & .flow-halo { display: block; transform-box: fill-box; transform-origin: center; animation: flow-halo var(--d) cubic-bezier(0.2, 0.6, 0.3, 1) infinite; }
+    & .flow-orbit { animation: flow-orbit 40s linear infinite; }
+    & [data-flow-badge] { display: grid; }
+    & [data-flow-badge] > * { grid-area: 1 / 1; }
+    & [data-flow-pend] { display: block; animation: flow-pend var(--d) var(--e) calc(var(--i) * 0.21s) infinite backwards; }
+    & [data-flow-real] { animation: flow-real var(--d) var(--e) calc(var(--i) * 0.21s) infinite backwards; }
+    & .flow-card { animation: flow-land var(--d) var(--e) calc(var(--i) * 0.21s) infinite backwards; }
+    & .flow-spark path { stroke-dasharray: 100; animation: flow-spark var(--d) var(--e) calc(var(--i) * 0.21s) infinite backwards; }
+  }
+  /* --i on each card is inherited by its badge and sparkline, so a card's whole cycle shifts by 0.21s (3%). */
+  @keyframes flow-tile {
+    0%, 14%, 100% { border-color: #e5e5e5; transform: translateY(0); box-shadow: 0 12px 24px -14px rgba(0, 0, 0, 0.3), inset 0 1px 0 #fff; }
+    5% { border-color: #171717; transform: translateY(-3px); box-shadow: 0 18px 28px -14px rgba(0, 0, 0, 0.4), inset 0 1px 0 #fff; }
+  }
+  /* Window is 16% of the loop: the comet runs 1-15%, so it lands at start + 15%. */
+  @keyframes flow-beam {
+    0% { stroke-dashoffset: 14; opacity: 0; }
+    1% { opacity: 1; }
+    15% { stroke-dashoffset: -100; opacity: 1; }
+    16%, 100% { stroke-dashoffset: -100; opacity: 0; }
+  }
+  @keyframes flow-wire {
+    0%, 15%, 100% { stroke: rgba(23, 23, 23, 0.26); }
+    6% { stroke: rgba(23, 23, 23, 0.55); }
+  }
+  @keyframes flow-spread {
+    0%, 26%, 50%, 100% { transform: translateZ(calc((var(--i) - 1.5) * var(--gap))); }
+    37% { transform: translateZ(calc((var(--i) - 1.5) * var(--gap) * 1.45)); }
+  }
+  @keyframes flow-halo {
+    0%, 28% { opacity: 0; transform: scale(1); }
+    30% { opacity: 0.9; }
+    52%, 100% { opacity: 0; transform: scale(2.6); }
+  }
+  @keyframes flow-orbit { to { stroke-dashoffset: -90; } }
+  @keyframes flow-pend {
+    0%, 20%, 40% { opacity: 0.35; }
+    10%, 30%, 50% { opacity: 1; }
+    56%, 96% { opacity: 0; }
+    100% { opacity: 0.35; }
+  }
+  @keyframes flow-real {
+    0%, 52%, 100% { opacity: 0; }
+    57%, 96% { opacity: 1; }
+  }
+  @keyframes flow-spark {
+    0%, 54%, 100% { stroke-dashoffset: 100; }
+    66%, 96% { stroke-dashoffset: 0; }
+  }
+  @keyframes flow-land {
+    0%, 54%, 66%, 100% { border-color: #e5e5e5; }
+    57% { border-color: #171717; }
+  }
+}
+
 /* Architecture layers (components/sections/Architecture.tsx).
    Four plates in one CSS 3D stack, no perspective, so plate i sits exactly (1.5 - i) * gap * sin(58deg) above the
    stack's centre and the labels and axis can be placed with plain calc(). The resting state is the open stack;
