@@ -39,7 +39,7 @@ Playwright uses the system Chrome (`channel: 'chrome'`). Screenshot baselines in
 - `components/Icon.tsx`: Solar icons rendered to inline SVG at build time (`<Icon icon="solar:name" />`).
 - `components/JsonLd.tsx`: one JSON-LD `@graph` (Organization, WebSite, Service per solution, FAQPage) built from `content/`.
 - `components/client/SmoothScroll.tsx`: Lenis smooth scroll and `data-scroll-speed` parallax; off below 768px and under reduced motion. Exposes `window.__lenis`.
-- `public/scripts/motion.js`: vanilla script for reveals, stagger, counters, principles cascade, active nav, progress hairline, hero pill, anchor scrolling, FAQ accordion.
+- `public/scripts/motion.js`: vanilla script for reveals, stagger, principles cascade, active nav, progress hairline, hero pill, anchor scrolling, FAQ accordion, and pausing the looping scenes (`.is-off`) while they are off screen.
 - `content/site.ts` (name, url, email `info@xcortex.info`, sameAs), `content/faq.ts`, `content/services.ts`: the single source for copy that also feeds JSON-LD.
 - `public/llms.txt`, `public/hero.jpg`, `public/logo.png`. `scripts/*.mjs`: one-off image generation, legacy server, bundle check.
 - `legacy/`: the old static site, the visual reference. Never edit it.
