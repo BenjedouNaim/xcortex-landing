@@ -308,6 +308,33 @@ html:not(.cv-off) main > footer {
 .flow-floor .flow-orbit { stroke: rgba(23, 23, 23, 0.45); stroke-width: 1.6; stroke-dasharray: 0.1 9; stroke-linecap: round; }
 .flow-halo { display: none; }
 
+@media (min-width: 1024px) {
+  .flow-stage { --size: 15.5cqw; --gap: 3.6cqw; display: block; aspect-ratio: 1000 / 530; margin-top: 3rem; }
+  .flow-floor, .flow-wires { display: block; position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+  .flow-group { display: contents; }
+  .flow-head { position: absolute; top: 2%; width: 23%; margin: 0; text-align: left; }
+  .flow-head .flow-step { justify-content: flex-start; }
+  .flow-head .flow-step::before { display: none; }
+  .flow-head .flow-step::after { width: 4.5rem; }
+  .flow-head-mid { text-align: center; }
+  .flow-head-mid .flow-step { justify-content: center; }
+  .flow-head-mid .flow-step::before { display: block; }
+  .flow-head-mid .flow-step::after { width: 2.5rem; }
+  .flow-title { font-size: clamp(1.05rem, 2.2cqw, 1.6rem); line-height: 1.2; }
+  .flow-sub { font-size: clamp(0.75rem, 1.2cqw, 0.9rem); }
+  .flow-tile { position: absolute; width: clamp(38px, 5cqw, 60px); height: clamp(38px, 5cqw, 60px); font-size: clamp(17px, 2.2cqw, 26px); translate: -50% -50%; }
+  .flow-core { position: absolute; left: 50%; top: 51.9%; width: 0; height: 0; }
+  .flow-actions { display: contents; }
+  .flow-card {
+    position: absolute; left: 76.2%; width: 22.6%; padding: 1.1cqw 1.2cqw;
+    /* The shift lives in transform: the CSS minifier drops a separate `translate` next to a `transform`. */
+    transform: translateY(-50%) perspective(900px) rotateY(-14deg); transform-origin: left center;
+  }
+  .flow-card-icon { width: clamp(24px, 2.8cqw, 34px); height: clamp(24px, 2.8cqw, 34px); font-size: clamp(13px, 1.5cqw, 18px); }
+  .flow-spark { width: clamp(30px, 3.8cqw, 48px); }
+}
+@media (min-width: 1024px) and (max-width: 1199px) { .flow-spark { display: none; } }
+
 /* Architecture layers (components/sections/Architecture.tsx).
    Four plates in one CSS 3D stack, no perspective, so plate i sits exactly (1.5 - i) * gap * sin(58deg) above the
    stack's centre and the labels and axis can be placed with plain calc(). The resting state is the open stack;
