@@ -334,3 +334,8 @@ html:not(.cv-off) main > footer {
   }
 }
 
+/* Scale map (components/sections/Scale.tsx). Resting state: every arc drawn, no pulses or comets.
+   With motion allowed, the arcs draw in once the map is in view, then light packets travel them and the nodes pulse. */
+.map-svg { -webkit-mask-image: radial-gradient(ellipse 72% 70% at 50% 50%, #000 55%, transparent 100%); mask-image: radial-gradient(ellipse 72% 70% at 50% 50%, #000 55%, transparent 100%); }
+.map-arc { fill: none; stroke: rgba(23, 23, 23, 0.35); stroke-width: 1; vector-effect: non-scaling-stroke; }
+.map-comet, .map-pulse { display: none; }
