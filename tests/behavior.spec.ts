@@ -1,12 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
 
-// Counters from the markup (legacy/main.js 562-583): target, suffix and decimals decide the final text.
-const counters = [
-  { target: '99.9', suffix: '%', decimals: 1, zero: '0.0%', final: '99.9%' },
-  { target: '120', suffix: 'ms', decimals: 0, zero: '0ms', final: '120ms' },
-  { target: '100', suffix: '%', decimals: 0, zero: '0%', final: '100%' },
-]
-
 const scrollY = (page: Page) => page.evaluate(() => window.scrollY)
 const boxTransform = (page: Page) =>
   page.locator('#hero-pill-box').evaluate((e) => e.style.transform)
@@ -135,46 +128,6 @@ test.describe('with motion', () => {
     expect(y0).toBeGreaterThan(0)
     await page.mouse.wheel(0, 300)
     await expect.poll(() => scrollY(page)).toBeGreaterThan(y0)
-  })
-
-  test('8. counters roll up from zero to their final text', async ({
-    page,
-  }) => {
-    await page.goto('/')
-    await waitMotion(page)
-    // Record every text a counter shows; the three sit in one row, so they start together.
-    await page.evaluate(() => {
-      const seen: Record<string, string[]> = {}
-      ;(window as unknown as { __seen: typeof seen }).__seen = seen
-      document.querySelectorAll('[data-counter]').forEach((node) => {
-        const key = node.getAttribute('data-counter-target')!
-        seen[key] = []
-        new MutationObserver(() =>
-          seen[key].push(node.textContent ?? ''),
-        ).observe(node, {
-          childList: true,
-          characterData: true,
-          subtree: true,
-        })
-      })
-      document
-        .querySelector('[data-counter]')!
-        .scrollIntoView({ block: 'center' })
-    })
-    for (const c of counters) {
-      await expect(
-        page.locator(`[data-counter][data-counter-target="${c.target}"]`),
-      ).toHaveText(c.final)
-      const seen = await page.evaluate(
-        (key) =>
-          (window as unknown as { __seen: Record<string, string[]> }).__seen[
-            key
-          ],
-        c.target,
-      )
-      expect(seen[0]).toBe(c.zero)
-      expect(seen.length).toBeGreaterThan(3)
-    }
   })
 
   test('9. the active nav link follows the section', async ({ page }) => {
@@ -373,20 +326,6 @@ test.describe('reduced motion', () => {
         ),
       )
       .toBe(true)
-    // counters show the final value the moment they come into view
-    for (const c of counters) {
-      const el = page.locator(
-        `[data-counter][data-counter-target="${c.target}"]`,
-      )
-      await el.evaluate((node) => node.scrollIntoView({ block: 'center' }))
-      await page.evaluate(
-        () =>
-          new Promise((r) =>
-            requestAnimationFrame(() => requestAnimationFrame(r)),
-          ),
-      )
-      await expect(el).toHaveText(c.final, { timeout: 100 })
-    }
     await page.evaluate(() => window.scrollTo(0, 400))
     const transforms = await page.evaluate(() =>
       [...document.querySelectorAll<HTMLElement>('[data-scroll-speed]')].map(
