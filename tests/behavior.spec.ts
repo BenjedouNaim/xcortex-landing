@@ -564,3 +564,38 @@ test.describe('architecture layers', () => {
   })
 })
 
+test.describe('scale map', () => {
+  const map = (page: Page) => page.locator('[data-map]')
+
+  test('two dark dots (Montana, Monastir) joined by one arc', async ({ page }) => {
+    await page.goto('/')
+    await expect(map(page).locator('.map-node')).toHaveCount(2)
+    await expect(map(page).locator('.map-arc')).toHaveCount(1)
+  })
+
+  test('the arc draws in once the map is in view', async ({ page }) => {
+    await page.goto('/')
+    await waitMotion(page)
+    // The section uses content-visibility: the first jump lands on a placeholder height, so re-centre once it renders.
+    await map(page).evaluate(async (e) => {
+      e.scrollIntoView({ block: 'center' })
+      await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)))
+      e.scrollIntoView({ block: 'center' })
+    })
+    await expect(map(page)).toHaveClass(/is-inview/)
+    await expect
+      .poll(() => map(page).locator('.map-arc').evaluate((e) => getComputedStyle(e).strokeDashoffset), { timeout: 8000 })
+      .toBe('0px')
+  })
+
+  test('the map is static under reduced motion', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    await page.goto('/')
+    await map(page).evaluate((e) => e.scrollIntoView({ block: 'center' }))
+    await page.waitForTimeout(500)
+    expect(await map(page).evaluate((e) => e.getAnimations({ subtree: true }).length)).toBe(0)
+    await expect(map(page).locator('.map-comet')).toBeHidden()
+    expect(await map(page).locator('.map-node').first().evaluate((e) => getComputedStyle(e).opacity)).toBe('1')
+  })
+})
+
