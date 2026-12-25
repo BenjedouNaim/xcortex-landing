@@ -564,7 +564,7 @@ html:not(.cv-off) main > footer {
 .wf-node {
   position: relative; z-index: 1; display: flex; align-items: center; justify-content: center; width: 48px; height: 48px;
   border-radius: 50%; border: 1px solid #262626; background: linear-gradient(180deg, #262626, #000); color: #fff;
-  box-shadow: 0 12px 26px -14px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.3), 0 0 0 6px #fff;
+  box-shadow: 0 12px 26px -14px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.3), 0 0 0 6px #fafafa;
 }
 .wf-body { padding-top: 10px; }
 .wf-loop, .wf-loop-label { display: none; }
@@ -601,7 +601,7 @@ html:not(.cv-off) main > footer {
     .js .wf-body { animation-name: wf-body; }
     @keyframes wf-fill-y { from { transform: scaleY(0); } }
     @keyframes wf-fill-x { from { transform: scaleX(0); } }
-    @keyframes wf-node { from { background: #fff; color: #a3a3a3; border-color: #d4d4d4; box-shadow: 0 0 0 6px #fff; } }
+    @keyframes wf-node { from { background: #fff; color: #a3a3a3; border-color: #d4d4d4; box-shadow: 0 0 0 6px #fafafa; } }
     @keyframes wf-body { from { opacity: 0.35; } }
     @media (min-width: 1024px) {
       /* lg: the row is shorter than the screen, so it plays while fully in view (contain) and is done by the time
