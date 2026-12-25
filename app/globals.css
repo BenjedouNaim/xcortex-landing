@@ -666,4 +666,14 @@ html:not(.cv-off) main > footer {
   .stack-list { gap: clamp(0.6rem, 2.4svh, 1.5rem); margin-top: clamp(1.1rem, 4svh, 2.5rem); }
   .stack-name { font-size: clamp(1.2rem, 2.9svh, 1.5rem); line-height: 1.3; }
 }
+@media (prefers-reduced-motion: no-preference) and (min-height: 540px) {
+  .js .stack:not(.is-tall) { height: 450svh; }
+  .js .stack:not(.is-tall) .stack-pin { position: sticky; top: 0; height: 100svh; }
+  .js .stack:not(.is-tall) .stack-item, .js .stack:not(.is-tall) .stack-item p { transition: color 0.45s ease; }
+  .js .stack:not(.is-tall):is([data-step='1'], [data-step='2'], [data-step='3'], [data-step='4']) :is(.stack-item, .stack-item p) { color: #808080; }
+  .js .stack:not(.is-tall)[data-step='1'] .stack-item:nth-child(1),
+  .js .stack:not(.is-tall)[data-step='2'] .stack-item:nth-child(2),
+  .js .stack:not(.is-tall)[data-step='3'] .stack-item:nth-child(3),
+  .js .stack:not(.is-tall)[data-step='4'] .stack-item:nth-child(4) { color: #fff; & p { color: #d4d4d4; } }
+}
 }
