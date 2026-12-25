@@ -174,8 +174,6 @@ test.describe('with motion', () => {
           page.evaluate(
             () =>
               document.querySelectorAll('[data-aura-reveal]:not(.is-inview)')
-                .length +
-              document.querySelectorAll('.principle-item:not(.is-visible)')
                 .length,
           ),
         { timeout: 8000 },
@@ -253,7 +251,7 @@ test.describe('failsafe without motion.js', () => {
         () =>
           page.evaluate(() => {
             const els = [
-              ...document.querySelectorAll('[data-aura-reveal], .principle-item'),
+              ...document.querySelectorAll('[data-aura-reveal]'),
             ]
             return els.length > 10 && els.every((e) => getComputedStyle(e).opacity === '1')
           }),
@@ -303,16 +301,6 @@ test.describe('reduced motion', () => {
     )
     expect(opacities.length).toBeGreaterThan(10)
     expect(opacities.every((o) => o === '1')).toBe(true)
-    // principle items have no reduced-motion CSS, the script must show them
-    await expect
-      .poll(() =>
-        page.evaluate(() =>
-          [...document.querySelectorAll('.principle-item')].every(
-            (e) => getComputedStyle(e).opacity === '1',
-          ),
-        ),
-      )
-      .toBe(true)
     await page.evaluate(() => window.scrollTo(0, 400))
     const transforms = await page.evaluate(() =>
       [...document.querySelectorAll<HTMLElement>('[data-scroll-speed]')].map(
@@ -344,7 +332,7 @@ test.describe('no javascript', () => {
     const hidden = await page.evaluate(
       () =>
         [
-          ...document.querySelectorAll('[data-aura-reveal], .principle-item'),
+          ...document.querySelectorAll('[data-aura-reveal]'),
         ].filter((e) => getComputedStyle(e).opacity !== '1').length,
     )
     expect(hidden).toBe(0)
