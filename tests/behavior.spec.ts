@@ -352,6 +352,26 @@ test('19. wire comets run on screen and every loop pauses off screen', async ({ 
   ).toBe(0)
 })
 
+test('20. a phone held sideways: plain system scene, contact heading in view after its link', async ({ page }) => {
+  await page.setViewportSize({ width: 844, height: 390 })
+  await page.goto('/')
+  await waitMotion(page)
+  await page.locator('#system').scrollIntoViewIfNeeded()
+  await page.mouse.wheel(0, 300)
+  await page.waitForTimeout(500)
+  expect(await page.locator('#system').getAttribute('data-step')).toBeNull()
+  await page.locator('header a[href="#final-cta"]').click()
+  await expect
+    .poll(() =>
+      page.locator('#final-cta h2').evaluate((e) => {
+        const r = e.getBoundingClientRect()
+        const bar = document.querySelector('header nav')!.getBoundingClientRect()
+        return r.top >= bar.bottom - 1 && r.bottom <= innerHeight
+      }),
+    )
+    .toBe(true)
+})
+
 test.describe('missing pill markup', () => {
   test('16. without the pill element the pill code does nothing and throws nothing', async ({
     page,
