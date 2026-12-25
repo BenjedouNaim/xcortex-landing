@@ -1,13 +1,10 @@
 import { SmoothScroll } from '@/components/client/SmoothScroll'
 import { Header } from '@/components/sections/Header'
 import { Hero } from '@/components/sections/Hero'
-import { Capabilities } from '@/components/sections/Capabilities'
+import { Stack } from '@/components/sections/Stack'
 import { Systems } from '@/components/sections/Systems'
 import { Workflow } from '@/components/sections/Workflow'
-import { Solutions } from '@/components/sections/Solutions'
-import { Architecture } from '@/components/sections/Architecture'
-import { Scale } from '@/components/sections/Scale'
-import { Approach } from '@/components/sections/Approach'
+import { Faq } from '@/components/sections/Faq'
 import { FinalCta } from '@/components/sections/FinalCta'
 import { Footer } from '@/components/sections/Footer'
 import { JsonLd } from '@/components/JsonLd'
@@ -25,13 +22,10 @@ export default function Page() {
       <Header />
       <main>
         <Hero />
-        <Capabilities />
+        <Stack />
         <Systems />
         <Workflow />
-        <Solutions />
-        <Architecture />
-        <Scale />
-        <Approach />
+        <Faq />
         <FinalCta />
         <Footer />
       </main>
