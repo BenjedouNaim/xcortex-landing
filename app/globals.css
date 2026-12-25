@@ -520,14 +520,16 @@ html:not(.cv-off) main > footer {
 
 @media (prefers-reduced-motion: no-preference) {
   .js [data-sys].is-inview {
+    /* Easings go through variables: a literal in a nameless `animation` compiles to `animation: none`. */
     --e: cubic-bezier(0.4, 0, 0.2, 1);
+    --c: cubic-bezier(0.45, 0, 0.25, 1);
     & [data-s] { transform-box: fill-box; transform-origin: center; animation: 6s var(--e) infinite backwards; }
     & [data-s='1'] { animation-name: sys-s1; }
     & [data-s='2'] { animation-name: sys-s2; }
     & [data-s='3'] { animation-name: sys-s3; }
     & [data-s='4'] { animation-name: sys-s4; }
     & [data-s='5'] { animation-name: sys-s5; }
-    & .sys-comet { display: block; animation: 6s cubic-bezier(0.45, 0, 0.25, 1) infinite backwards; }
+    & .sys-comet { display: block; animation: 6s var(--c) infinite backwards; }
     & [data-r='1'] { animation-name: sys-r1; }
     & [data-r='2'] { animation-name: sys-r2; }
     & [data-r='3'] { animation-name: sys-r3; }
