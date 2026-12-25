@@ -259,6 +259,34 @@ test.describe('failsafe without motion.js', () => {
   })
 })
 
+test.describe('late hydration', () => {
+  test('17. motion comes back when React hydrates after the 3s failsafe', async ({ page }) => {
+    let release = () => {}
+    const gate = new Promise<void>((r) => (release = r))
+    await page.route('**/_next/static/**/*.js*', async (route) => {
+      await gate
+      await route.continue()
+    })
+    await page.goto('/', { waitUntil: 'commit' })
+    const html = page.locator('html')
+    await expect(html).toHaveClass(/\bjs\b/)
+    // The failsafe has run: no motion yet, everything readable.
+    await expect(html).not.toHaveClass(/\bjs\b/, { timeout: 8000 })
+    release()
+    await waitMotion(page)
+    await expect(html).toHaveClass(/\bjs\b/)
+    // What was on screen stays there; what is below still reveals on scroll.
+    await expect(page.locator('h1')).toHaveCSS('opacity', '1')
+    const below = page.locator('#systems [data-aura-reveal]').last()
+    // By class: a skipped (content-visibility) section holds its fade, so its opacity is not the final one yet.
+    await expect(below).not.toHaveClass(/is-inview/)
+    await below.scrollIntoViewIfNeeded()
+    await expect(below).toHaveClass(/is-inview/)
+    await expect(below).toHaveCSS('opacity', '1')
+    await expect.poll(() => page.locator('.faq-body').first().evaluate((e) => e.clientHeight)).toBe(0)
+  })
+})
+
 test.describe('missing pill markup', () => {
   test('16. without the pill element the pill code does nothing and throws nothing', async ({
     page,
