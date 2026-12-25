@@ -251,6 +251,12 @@
     item.classList.toggle('is-open', open)
     panel.style.maxHeight = open ? panel.scrollHeight + 'px' : '0'
   }
+  // Narrower text wraps to more lines: give an open answer its new height.
+  w.addEventListener('resize', function () {
+    all('.faq-trigger[aria-expanded="true"]').forEach(function (b) {
+      setFaq(b, true)
+    })
+  })
   d.addEventListener('click', function (e) {
     var button = e.target.closest('.faq-trigger')
     if (!button) return
