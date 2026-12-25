@@ -249,7 +249,6 @@
     var panel = byId(button.getAttribute('aria-controls'))
     button.setAttribute('aria-expanded', open ? 'true' : 'false')
     item.classList.toggle('is-open', open)
-    item.style.background = open ? 'rgba(255,255,255,0.9)' : ''
     panel.style.maxHeight = open ? panel.scrollHeight + 'px' : '0'
   }
   d.addEventListener('click', function (e) {
