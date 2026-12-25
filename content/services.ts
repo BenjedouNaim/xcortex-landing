@@ -18,4 +18,10 @@ export const services = [
     description:
       'Connect AI to existing workflows so repetitive operations can happen automatically.',
   },
+  {
+    name: 'Custom software',
+    summary: 'Web apps, internal tools and platforms, from the database to the screen.',
+    description:
+      'Production-grade web apps, internal tools, and platforms engineered around your users and data.',
+  },
 ] as const
