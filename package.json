@@ -10,7 +10,6 @@
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
     "serve:legacy": "node scripts/serve-legacy.mjs",
-    "test:baseline": "playwright test --project=legacy --update-snapshots",
     "test:parity": "playwright test --project=next",
     "check:bundle": "node scripts/check-bundle.mjs",
     "lhci": "lhci collect && lhci assert"
