@@ -284,13 +284,12 @@
     var lenis = w.__lenis
     if (lenis) {
       lenis.scrollTo(target || 0, {
-        offset: target ? -120 : 0,
         duration: 0.8,
         easing: ease,
       })
     } else {
       w.scrollTo({
-        top: target ? target.getBoundingClientRect().top + w.scrollY - 120 : 0,
+        top: target ? target.getBoundingClientRect().top + w.scrollY : 0,
         behavior: reduce ? 'auto' : 'smooth',
       })
     }
