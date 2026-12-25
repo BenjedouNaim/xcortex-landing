@@ -372,6 +372,26 @@ test('20. a phone held sideways: plain system scene, contact heading in view aft
     .toBe(true)
 })
 
+test('21. resizing: the scene unpins on a short window and comes back, an open answer is never cut', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 })
+  await page.goto('/')
+  await waitMotion(page)
+  const scene = page.locator('#system')
+  await expect(scene).toHaveAttribute('data-step', '0')
+  await page.setViewportSize({ width: 1280, height: 500 })
+  await expect(scene).not.toHaveAttribute('data-step')
+  await page.setViewportSize({ width: 1280, height: 800 })
+  await expect(scene).toHaveAttribute('data-step', '0')
+
+  const trigger = page.locator('.faq-trigger').first()
+  await trigger.click()
+  await expect(trigger).toHaveAttribute('aria-expanded', 'true')
+  await page.setViewportSize({ width: 320, height: 800 })
+  await expect
+    .poll(() => page.locator('.faq-body').first().evaluate((e) => e.clientHeight > 0 && e.clientHeight >= e.scrollHeight))
+    .toBe(true)
+})
+
 test.describe('missing pill markup', () => {
   test('16. without the pill element the pill code does nothing and throws nothing', async ({
     page,
