@@ -676,4 +676,17 @@ html:not(.cv-off) main > footer {
   .js .stack:not(.is-tall)[data-step='3'] .stack-item:nth-child(3),
   .js .stack:not(.is-tall)[data-step='4'] .stack-item:nth-child(4) { color: #fff; & p { color: #d4d4d4; } }
 }
+@media (prefers-reduced-motion: no-preference) and (min-height: 540px) and (max-width: 1023px) {
+  /* Phones: heading, rings, then one layer at a time in the same spot. */
+  .js .stack:not(.is-tall) .stack-pin { grid-template-rows: auto minmax(0, 1fr) auto; gap: 1rem; padding: 6.5rem 1.5rem 2rem; }
+  .js .stack:not(.is-tall) .stack-text { display: contents; }
+  .js .stack:not(.is-tall) .stack-view { grid-row: 2; min-height: 0; }
+  .js .stack:not(.is-tall) .stack-list { grid-row: 3; display: grid; margin: 0; }
+  .js .stack:not(.is-tall) .stack-item { grid-area: 1 / 1; opacity: 0; transform: translateY(10px); transition: opacity 0.35s ease, transform 0.35s ease; }
+  .js .stack:not(.is-tall):is(:not([data-step]), [data-step='0'], [data-step='1']) .stack-item:nth-child(1),
+  .js .stack:not(.is-tall)[data-step='2'] .stack-item:nth-child(2),
+  .js .stack:not(.is-tall)[data-step='3'] .stack-item:nth-child(3),
+  .js .stack:not(.is-tall)[data-step='4'] .stack-item:nth-child(4) { opacity: 1; transform: none; }
+}
+
 }
