@@ -6,18 +6,10 @@ Xcortex is an AI software, automation and engineering agency. We build complete 
 
 ## What we build
 
-- Understand (Perception & RAG): systems that read, interpret, classify, search and reason across complex information. Document Intelligence, RAG, LLMs, Vision AI.
-- Decide (Reasoning & Logic): AI systems that combine context, rules, models and business logic to produce reliable decisions. AI Agents, Decision Systems, Routing, BI.
-- Act (Execution & Flow): autonomous workflows that connect intelligence to the tools and systems where work happens. AI Automation, Agentic Workflows, Tool Calling, APIs.
-- Build (Full-Stack Systems): production-grade software engineered around your users, data, infrastructure and business. SaaS Platforms, Web Apps, Internal Tools, Cloud.
-- Connect (Integration Layer): intelligence that works across the systems your business already uses. APIs, Databases, CRMs, Cloud Services.
-- Evolve (Continuous Delivery): systems designed to be monitored, improved and extended over time. Observability, Evaluation, Optimization, CI/CD.
-
-## Solutions
-
 - Document Intelligence: turn unstructured documents into searchable knowledge, structured data and actionable information.
 - AI Agents: systems that understand context, use tools, make decisions and complete multi-step tasks.
 - Intelligent Automation: connect AI to existing workflows so repetitive operations can happen automatically.
+- Custom Software: production-grade web apps, internal tools and platforms engineered around your users and data.
 
 ## How engagements work
 
