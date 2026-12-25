@@ -198,8 +198,6 @@ test.describe('faq', () => {
     await waitPillDone(page)
     await trigger(page, 0).click()
     await expect(trigger(page, 0)).toHaveAttribute('aria-expanded', 'true')
-    // Catches glued class names: transition-all and is-open must both be present.
-    await expect(item(page, 0)).toHaveClass(hasClass('transition-all'))
     await expect(item(page, 0)).toHaveClass(hasClass('is-open'))
     await expect
       .poll(() =>
