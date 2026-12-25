@@ -622,12 +622,11 @@ html:not(.cv-off) main > footer {
 }
 
 /* public/scripts/motion.js marks a looping scene .is-off while it is off screen; its loops wait there instead of
-   repainting unseen. The Architecture plates are scroll-driven, so only its packet pauses. */
-:is([data-flow], [data-sys], [data-map], #final-cta).is-off *,
-:is([data-flow], [data-sys], [data-map], #final-cta).is-off *::before,
-:is([data-flow], [data-sys], [data-map], #final-cta).is-off *::after,
-.arch-stage.is-off .arch-packet {
-  animation-play-state: paused;
+   repainting unseen. !important because each loop's `animation` shorthand is more specific and resets the play state. */
+:is([data-sys], [data-map]).is-off * {
+  animation-play-state: paused !important;
+}
+
 /* System scene (components/sections/Stack.tsx, public/scripts/rings.js).
    Resting state (no JS, reduced motion, or .is-tall: motion.js found the content taller than the screen): one screen, all four layers listed beside a still of the rings.
    With motion allowed the section is four and a half screens tall and its content is pinned; motion.js sets data-step
