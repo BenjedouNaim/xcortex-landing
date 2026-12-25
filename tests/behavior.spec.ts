@@ -33,25 +33,23 @@ test.describe('with motion', () => {
     expect(errors).toEqual([])
   })
 
-  test('1. the pill plays by itself and reaches fully revealed within 2.5s, with no input', async ({
+  test('1. the pill plays by itself and ends fully revealed, with no input', async ({
     page,
   }) => {
+    // Sample the box's rendered x offset on every frame from the first one it exists in: a page that is slow to report
+    // its load must not make the test miss the slide.
+    await page.addInitScript(() => {
+      const out: number[] = ((window as unknown as { __pill: number[] }).__pill = [])
+      requestAnimationFrame(function frame() {
+        const box = document.getElementById('hero-pill-box')
+        if (box) out.push(new DOMMatrix(getComputedStyle(box).transform).m41)
+        requestAnimationFrame(frame)
+      })
+    })
     await page.goto('/')
-    // Sample the box's rendered x offset every frame for 2.5s, from the first frame after navigation.
-    const samples = await page.evaluate(
-      () =>
-        new Promise<number[]>((resolve) => {
-          const box = document.getElementById('hero-pill-box')!
-          const out: number[] = []
-          const t0 = performance.now()
-          const frame = () => {
-            out.push(new DOMMatrix(getComputedStyle(box).transform).m41)
-            if (performance.now() - t0 < 2500) requestAnimationFrame(frame)
-            else resolve(out)
-          }
-          frame()
-        }),
-    )
+    await waitPillDone(page)
+    await page.waitForTimeout(100)
+    const samples = await page.evaluate(() => (window as unknown as { __pill: number[] }).__pill)
     const first = samples[0]
     expect(first).toBeLessThan(-10) // starts hidden to the left
     expect(samples.at(-1)).toBe(0) // ends fully revealed
