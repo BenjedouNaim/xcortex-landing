@@ -229,7 +229,7 @@
         )
       })
     }
-    // Fires once at start and whenever the page height changes (hint hiding, FAQ opening, images, fonts).
+    // Fires once at start and whenever the page height changes (FAQ opening, images, fonts).
     new ResizeObserver(function () {
       measure()
       onScroll()
