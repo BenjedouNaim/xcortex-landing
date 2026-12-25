@@ -287,6 +287,47 @@ test.describe('late hydration', () => {
   })
 })
 
+test.describe('late hydration on a phone, already scrolled', () => {
+  test.use({ viewport: { width: 375, height: 812 } })
+
+  for (const id of ['system', 'systems', 'workflow', 'faq'])
+    test(`18. nothing being read at #${id} disappears or moves`, async ({ page }) => {
+      let release = () => {}
+      const gate = new Promise<void>((r) => (release = r))
+      await page.route('**/_next/static/**/*.js*', async (route) => {
+        await gate
+        await route.continue()
+      })
+      await page.goto('/', { waitUntil: 'commit' })
+      const html = page.locator('html')
+      await expect(html).toHaveClass(/\bjs\b/)
+      await expect(html).not.toHaveClass(/\bjs\b/, { timeout: 8000 })
+      const section = page.locator(`#${id}`)
+      await section.evaluate((e) => e.scrollIntoView())
+      await page.waitForTimeout(300)
+      const look = () =>
+        section.evaluate((e) => ({
+          top: Math.round(e.getBoundingClientRect().top),
+          height: Math.round(e.getBoundingClientRect().height),
+          hidden: [...e.querySelectorAll('h2, h3, p, .stack-item, [data-aura-reveal], .faq-body, .map-node, .wf-node, .wf-body')].filter(
+            // Only what has been scrolled to: rows further down are meant to wait for the scroll.
+            (n) =>
+              n.getBoundingClientRect().top < innerHeight &&
+              (getComputedStyle(n).opacity !== '1' || n.getBoundingClientRect().height === 0),
+          ).length,
+        }))
+      const before = await look()
+      expect(before.hidden).toBe(0)
+      release()
+      await waitMotion(page)
+      await page.waitForTimeout(700)
+      const after = await look()
+      expect(after.hidden).toBe(0)
+      expect(Math.abs(after.top - before.top)).toBeLessThanOrEqual(2)
+      expect(Math.abs(after.height - before.height)).toBeLessThanOrEqual(2)
+    })
+})
+
 test.describe('missing pill markup', () => {
   test('16. without the pill element the pill code does nothing and throws nothing', async ({
     page,
