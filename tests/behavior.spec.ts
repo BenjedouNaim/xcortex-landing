@@ -536,143 +536,114 @@ test.describe('intro loader', () => {
   })
 })
 
-test.describe('capabilities flow', () => {
-  const flow = (page: Page) => page.locator('[data-flow]')
-  const scrollFlowIn = (page: Page) =>
-    flow(page).evaluate((e) => e.scrollIntoView({ block: 'center' }))
-  const animationCount = (page: Page) =>
-    flow(page).evaluate((e) => e.getAnimations({ subtree: true }).length)
+test.describe('rings', () => {
+  const ring = (page: Page, name: string) => page.locator(`[data-ring="${name}"]`)
+  const still = (page: Page, name: string) => page.locator(`:has(> [data-ring="${name}"]) > img`)
+  const opacity = (l: ReturnType<Page['locator']>) => l.evaluate((e) => getComputedStyle(e).opacity)
 
-  test('flow plays once in view', async ({ page }) => {
-    await page.goto('/')
-    await waitMotion(page)
-    await scrollFlowIn(page)
-    await expect(flow(page)).toHaveClass(/is-inview/)
-    await expect.poll(() => animationCount(page)).toBeGreaterThan(0)
-  })
-
-  test('the real labels replace the pending dots as the beams arrive', async ({
-    page,
-  }) => {
-    await page.goto('/')
-    await waitMotion(page)
-    await scrollFlowIn(page)
-    for (const label of ['Executed', 'Synced', 'Verified']) {
-      const real = flow(page).getByText(label, { exact: true })
-      await expect
-        .poll(() => real.evaluate((e) => getComputedStyle(e).opacity), {
-          timeout: 8000,
-        })
-        .toBe('1')
-    }
-  })
-
-  test('flow is static under reduced motion', async ({ page }) => {
-    await page.emulateMedia({ reducedMotion: 'reduce' })
-    await page.goto('/')
-    await scrollFlowIn(page)
-    await page.waitForTimeout(500)
-    expect(await animationCount(page)).toBe(0)
-    for (const sel of ['.flow-comet', '[data-flow-pend]', '.flow-halo']) {
-      const decor = flow(page).locator(sel)
-      expect(await decor.count()).toBeGreaterThan(0)
-      for (const el of await decor.all()) await expect(el).toBeHidden()
-    }
-    for (const label of ['Executed', 'Synced', 'Verified'])
-      await expect(flow(page).getByText(label, { exact: true })).toBeVisible()
-  })
-
-  test('sources, the stack and the actions share one stage from lg up; phones stack them', async ({ page }) => {
-    await page.goto('/')
-    await expect(flow(page).locator('.flow-tile')).toHaveCount(5)
-    await expect(flow(page).locator('.flow-plate')).toHaveCount(4)
-    await expect(flow(page).locator('.flow-card')).toHaveCount(3)
-    await expect(flow(page).locator('.flow-wires')).toBeVisible()
-    const stage = await flow(page).locator('.flow-stage').boundingBox()
-    for (const el of await flow(page).locator('.flow-tile, .flow-card').all()) {
-      const b = (await el.boundingBox())!
-      expect(b.x >= stage!.x - 1 && b.x + b.width <= stage!.x + stage!.width + 1).toBe(true)
-    }
-    await page.setViewportSize({ width: 375, height: 812 })
-    await expect(flow(page).locator('.flow-wires')).toBeHidden()
-    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(375)
-  })
-
-  test('final labels exist without animation', async ({ request }) => {
-    const html = await (await request.get('/')).text()
-    for (const label of ['Executed', 'Synced', 'Verified'])
-      expect(html).toContain(`>${label}<`)
-  })
-})
-
-test.describe('hero rings', () => {
-  const ring = (page: Page) => page.locator('[data-hero-ring]')
-  const photo = (page: Page) => page.locator('section img').first()
-  const opacity = (l: ReturnType<Page['locator']>) =>
-    l.evaluate((e) => getComputedStyle(e).opacity)
-
-  test('the live rings fade in over the photo', async ({ page }) => {
+  test('the live hero rings fade in over the photo', async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 800 })
     await page.goto('/')
-    await expect.poll(() => opacity(ring(page)), { timeout: 15000 }).toBe('1')
-    await expect.poll(() => opacity(photo(page))).toBe('0')
+    await expect.poll(() => opacity(ring(page, 'hero')), { timeout: 15000 }).toBe('1')
+    await expect.poll(() => opacity(still(page, 'hero'))).toBe('0')
   })
 
-  test('the photo stays under reduced motion', async ({ page }) => {
+  test('every still stays under reduced motion, and the script is never fetched', async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' })
     await page.setViewportSize({ width: 1280, height: 800 })
     await page.goto('/')
     await page.waitForLoadState('load')
-    await page.waitForTimeout(1500)
-    expect(await page.locator('script[src="/scripts/hero-ring.js"]').count()).toBe(0)
-    expect(await opacity(ring(page))).toBe('0')
-    expect(await opacity(photo(page))).toBe('1')
+    for (const name of ['hero', 'stack', 'lock']) {
+      await still(page, name).scrollIntoViewIfNeeded()
+      await page.waitForTimeout(400)
+      expect(await opacity(ring(page, name))).toBe('0')
+      expect(await opacity(still(page, name))).toBe('1')
+      expect(await still(page, name).evaluate((e: HTMLImageElement) => e.complete && e.naturalWidth)).toBeGreaterThan(0)
+    }
+    expect(await page.locator('script[src="/scripts/rings.js"]').count()).toBe(0)
   })
 
-  test('phones keep the photo', async ({ page }) => {
+  test('phones keep the hero photo', async ({ page }) => {
     await page.setViewportSize({ width: 375, height: 812 })
     await page.goto('/')
     await page.waitForLoadState('load')
     await page.waitForTimeout(1500)
-    expect(await page.locator('script[src="/scripts/hero-ring.js"]').count()).toBe(0)
-    expect(await opacity(ring(page))).toBe('0')
+    expect(await opacity(ring(page, 'hero'))).toBe('0')
+    expect(await opacity(still(page, 'hero'))).toBe('1')
   })
 })
 
-test.describe('architecture layers', () => {
-  const stage = (page: Page) => page.locator('[data-arch]')
-  const lifts = (page: Page) =>
-    page.evaluate(() =>
-      document
-        .getAnimations()
-        .filter((a) => (a as CSSAnimation).animationName === 'arch-lift')
-        .map((a) => a.effect!.getComputedTiming().progress ?? 0),
-    )
+test.describe('system scene', () => {
+  const scene = (page: Page) => page.locator('[data-stack]')
+  // f: how far through the pinned stretch, 0 to 1.
+  const at = (page: Page, f: number) =>
+    scene(page).evaluate((e, f) => {
+      const r = e.getBoundingClientRect()
+      const y = r.top + window.scrollY + f * (r.height - innerHeight)
+      const lenis = (window as unknown as { __lenis?: { scrollTo: (y: number, o: object) => void } }).__lenis
+      if (lenis) lenis.scrollTo(y, { immediate: true })
+      else scrollTo(0, y)
+    }, f)
 
-  test('four plates, one of them the AI layer, and every label in the HTML', async ({ request }) => {
-    const html = await (await request.get('/')).text()
-    expect(html.match(/class="arch-plate"/g)).toHaveLength(4)
-    expect(html).toContain('data-arch-plate="ai"')
-    for (const t of ['Data &amp; Retrieval', 'Intelligence &amp; Context', 'Logic &amp; Validation', 'Action &amp; Interfaces'])
-      expect(html).toContain(t)
-  })
+  for (const width of [1280, 375])
+    test(`stays pinned while the four layers are read in order (${width}px)`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 800 })
+      await page.goto('/')
+      await waitMotion(page)
+      const items = scene(page).locator('.stack-item')
+      for (const [f, step] of [[0.02, 0], [0.25, 1], [0.45, 2], [0.65, 3], [0.98, 4]]) {
+        await at(page, f)
+        await expect(scene(page)).toHaveAttribute('data-step', String(step))
+        expect(await scene(page).locator('.stack-pin').evaluate((e) => Math.round(e.getBoundingClientRect().top))).toBe(0)
+        if (!step) continue
+        await expect(items.nth(step - 1).locator('h3')).toHaveCSS('color', 'rgb(255, 255, 255)')
+        if (width === 1280) await expect(items.nth(step % 4).locator('h3')).toHaveCSS('color', 'rgb(128, 128, 128)')
+        else {
+          await expect(items.nth(step - 1)).toHaveCSS('opacity', '1')
+          await expect(items.nth(step % 4)).toHaveCSS('opacity', '0')
+        }
+      }
+    })
 
-  test('the stack opens as it scrolls to the middle of the screen', async ({ page }) => {
+  // The owner's own Chrome window: 1351 x 602.
+  for (const [width, height] of [[1351, 602], [1024, 560], [1280, 720], [320, 568]])
+    test(`nothing leaves the scene at ${width}x${height}`, async ({ page }) => {
+      await page.setViewportSize({ width, height })
+      await page.goto('/')
+      await waitMotion(page)
+      const over = await scene(page).evaluate((e) => {
+        const pin = e.querySelector('.stack-pin')!
+        const box = pin.getBoundingClientRect()
+        return {
+          pinned: getComputedStyle(pin).position,
+          spill: [...pin.querySelectorAll('h2, li, canvas')].filter((n) => {
+            const r = n.getBoundingClientRect()
+            return r.top < box.top || r.bottom > box.bottom + 1 || r.left < 0 || r.right > innerWidth
+          }).length,
+        }
+      })
+      expect(over).toEqual({ pinned: 'sticky', spill: 0 })
+    })
+
+  test('is one plain screen with every layer readable under reduced motion', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' })
     await page.setViewportSize({ width: 1280, height: 800 })
     await page.goto('/')
     await waitMotion(page)
-    await stage(page).evaluate((e) => e.scrollIntoView({ block: 'center' }))
-    await expect.poll(async () => Math.min(...(await lifts(page)))).toBeGreaterThan(0.95)
+    expect(await scene(page).evaluate((e) => e.clientHeight)).toBeLessThan(1000)
+    await at(page, 0.5)
+    for (const h of await scene(page).locator('h3').all()) await expect(h).toHaveCSS('color', 'rgb(255, 255, 255)')
   })
+})
 
-  test('the stack rests open under reduced motion', async ({ page }) => {
-    await page.emulateMedia({ reducedMotion: 'reduce' })
+test.describe('links', () => {
+  test('every link goes somewhere real', async ({ page }) => {
     await page.goto('/')
-    await stage(page).evaluate((e) => e.scrollIntoView({ block: 'center' }))
-    expect(await stage(page).evaluate((e) => e.getAnimations({ subtree: true }).length)).toBe(0)
-    await expect(page.locator('.arch-packet')).toBeHidden()
-    for (const t of ['Data & Retrieval', 'Action & Interfaces'])
-      await expect(stage(page).getByText(t, { exact: true })).toBeVisible()
+    const hrefs = await page.locator('a').evaluateAll((as) => as.map((a) => a.getAttribute('href')!))
+    for (const h of hrefs.filter((h) => h.startsWith('#') && h !== '#')) await expect(page.locator(h)).toHaveCount(1)
+    // '#' is only the logo, back to the top.
+    expect(hrefs.filter((h) => h === '#')).toHaveLength(1)
+    await expect(page.locator('#final-cta a')).toHaveAttribute('href', /^mailto:/)
   })
 })
 
@@ -714,13 +685,13 @@ test.describe('scale map', () => {
 test.describe('systems diagrams', () => {
   const cards = (page: Page) => page.locator('#systems [data-sys]')
 
-  test('six cards, each with a diagram and its tags', async ({ request }) => {
+  test('four services, each with a diagram', async ({ request }) => {
     const html = await (await request.get('/')).text()
-    for (const t of ['Understand', 'Decide', 'Act', 'Build', 'Connect', 'Evolve']) expect(html).toContain(`>${t}<`)
-    expect(html.match(/class="sys-svg"/g)?.length).toBe(6)
+    for (const t of ['Document intelligence', 'AI agents', 'Automation', 'Custom software']) expect(html).toContain(`>${t}<`)
+    expect(html.match(/class="sys-svg"/g)?.length).toBe(4)
   })
 
-  test('the diagrams loop once their card is in view', async ({ page }) => {
+  test('the diagrams loop once their row is in view', async ({ page }) => {
     await page.goto('/')
     await waitMotion(page)
     const first = cards(page).first()
@@ -740,7 +711,6 @@ test.describe('systems diagrams', () => {
     await page.waitForTimeout(500)
     expect(await page.locator('#systems').evaluate((e) => e.getAnimations({ subtree: true }).length)).toBe(0)
     await expect(page.locator('#systems .sys-comet').first()).toBeHidden()
-    expect(await page.locator('#systems .sys-trend').evaluate((e) => getComputedStyle(e).strokeDasharray)).toBe('none')
   })
 })
 
@@ -749,9 +719,10 @@ test.describe('workflow timeline', () => {
   const nodeBg = (page: Page, i: number) =>
     tl(page).locator('.wf-node').nth(i).evaluate((e) => getComputedStyle(e).backgroundImage)
 
-  test('four steps with their outcome tags', async ({ request }) => {
+  test('four steps in order', async ({ request }) => {
     const html = await (await request.get('/')).text()
-    for (const t of ['Context defined', 'System designed', 'System built', 'System evolving']) expect(html).toContain(t)
+    const at = ['Understand', 'Design', 'Engineer', 'Evolve'].map((t) => html.indexOf(`>${t}</h3>`))
+    expect(at.every((x, i) => x > (at[i - 1] ?? 0))).toBe(true)
   })
 
   test('steps light up in order as the timeline scrolls through', async ({ page }) => {
