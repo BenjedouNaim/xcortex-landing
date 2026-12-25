@@ -62,10 +62,6 @@
   transition-delay: 300ms;
 }
 
-.js [data-aura-delay='500'] {
-  transition-delay: 500ms;
-}
-
 /* Respect prefers-reduced-motion */
 @media (prefers-reduced-motion: reduce) {
   [data-aura-reveal] {
