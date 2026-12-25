@@ -17,13 +17,25 @@
   }
   var anyObserverFired = false
 
-  // The live hero rings: fetched after load, so the photo stays the LCP and the HTML lists no extra script.
-  if (!reduce && w.matchMedia('(min-width: 768px)').matches) {
+  // The live rings: fetched after load and only when a ring scene is near, so the photo stays the LCP and the HTML lists
+  // no extra script. Phones keep the photo in the hero, so there the first scene that counts is the dark one.
+  if (!reduce) {
     w.addEventListener('load', function () {
       afterHydration(function () {
-        var s = d.createElement('script')
-        s.src = '/scripts/hero-ring.js'
-        d.body.appendChild(s)
+        var phone = w.matchMedia('(max-width: 767px)').matches
+        var near = new IntersectionObserver(function (entries) {
+          if (!entries.some(function (e) { return e.isIntersecting })) return
+          near.disconnect()
+          var s = d.createElement('script')
+          s.src = '/scripts/rings.js'
+          d.body.appendChild(s)
+        }, { rootMargin: '600px 0px' })
+        // Starting WebGL costs frames, so it waits until the hero pill has played.
+        afterPill(function () {
+          all(phone ? '[data-ring]:not([data-ring="hero"])' : '[data-ring]').forEach(function (el) {
+            near.observe(el)
+          })
+        })
       })
     }, { once: true })
   }
@@ -47,6 +59,59 @@
     }, opts)
     els.forEach(function (el) {
       io.observe(el)
+    })
+  }
+
+  // ── Hero pill: plays by itself on load (user decision, replaces legacy 361's scroll scrub and lock) ──
+  // One CSS transition on transform. No scroll lock, no input handling.
+  var box = byId('hero-pill-box')
+  var PILL_MS = 1200
+  var pillTimer = 0
+  // Without the pill markup there is nothing to play.
+  var done = !box
+  var pillQueue = []
+  function afterPill(fn) {
+    if (done) fn()
+    else pillQueue.push(fn)
+  }
+
+  function finishPill() {
+    if (done) return
+    done = true
+    clearTimeout(pillTimer)
+    box.style.transition = ''
+    box.style.transform = 'translateX(0%)'
+    box.style.willChange = 'auto'
+    pillQueue.forEach(function (fn) {
+      fn()
+    })
+  }
+  // The browser's first paint can hold frames back for half a second and swallow the slide, so it starts after three
+  // quick frames in a row, or after 40 frames on a machine that never gets there.
+  function playPill() {
+    var last = 0
+    var quick = 0
+    var count = 0
+    requestAnimationFrame(function frame(now) {
+      quick = last && now - last < 40 ? quick + 1 : 0
+      last = now
+      if (quick >= 3 || ++count > 40) slidePill()
+      else requestAnimationFrame(frame)
+    })
+  }
+  function slidePill() {
+    if (done) return
+    box.style.transition = 'transform ' + PILL_MS + 'ms cubic-bezier(0.25, 0, 0.35, 1)' // legacy's anchor easing
+    box.style.transform = 'translateX(0%)'
+    pillTimer = setTimeout(finishPill, PILL_MS + 50)
+  }
+
+  if (!done) {
+    afterHydration(function () {
+      // No 'js' class: the 3s failsafe already showed the finished pill.
+      if (reduce || w.scrollY > 0 || location.hash || !root.classList.contains('js')) finishPill()
+      else if (root.classList.contains('intro')) w.addEventListener('xcx:intro-done', function () { setTimeout(playPill, 300) }, { once: true })
+      else setTimeout(playPill, 300)
     })
   }
 
@@ -151,55 +216,12 @@
       onScroll()
     }).observe(d.body)
     w.addEventListener('scroll', onScroll, { passive: true })
-  })
-
-  // ── Hero pill: plays by itself on load (user decision, replaces legacy 361's scroll scrub and lock) ──
-  // One CSS transition on transform, plus the hint's progress line filling in step. No scroll lock, no input handling.
-  var box = byId('hero-pill-box')
-  var bar = byId('hero-scroll-progress')
-  var hint = byId('hero-scroll-hint')
-  var PILL_MS = 1200
-  var PILL_EASE = 'cubic-bezier(0.25, 0, 0.35, 1)' // legacy's anchor easing
-  var pillTimer = 0
-  var hintTimer = 0
-  // Without the pill markup there is nothing to play.
-  var done = !(box && bar && hint)
-
-  function hideHint() {
-    hintTimer = 0
-    hint.style.display = 'none'
-  }
-  // The pill's finished look. The hint fades out (legacy 428) unless keepHint (reduced motion leaves it alone).
-  function finishPill(keepHint) {
-    if (done) return
-    done = true
-    clearTimeout(pillTimer)
-    box.style.transition = bar.style.transition = ''
-    box.style.transform = 'translateX(0%)'
-    box.style.willChange = 'auto'
-    bar.style.transform = 'scaleX(1)'
-    if (keepHint) return
-    hint.style.opacity = '0'
-    hint.style.transform = 'translateY(8px)'
-    hintTimer = setTimeout(hideHint, 400)
-  }
-  function playPill() {
-    if (done) return
-    box.style.transition = 'transform ' + PILL_MS + 'ms ' + PILL_EASE
-    bar.style.transition = 'transform ' + PILL_MS + 'ms ' + PILL_EASE
-    box.style.transform = 'translateX(0%)'
-    bar.style.transform = 'scaleX(1)'
-    pillTimer = setTimeout(finishPill, PILL_MS + 50)
-  }
-
-  if (!done) {
-    afterHydration(function () {
-      if (reduce) finishPill(true)
-      else if (w.scrollY > 0 || location.hash) finishPill()
-      else if (document.documentElement.classList.contains('intro')) w.addEventListener('xcx:intro-done', function () { setTimeout(playPill, 300) }, { once: true })
-      else setTimeout(playPill, 300)
+    // A height-only resize can leave the body's height alone but still change what fits.
+    w.addEventListener('resize', function () {
+      measure()
+      onScroll()
     })
-  }
+  })
 
   // ── FAQ accordion (legacy 598, AC-4) ───────────────────────────────────
   // One item open at a time; the open panel gets an inline max-height equal to its scrollHeight. Buttons give Enter and Space as clicks.
@@ -236,12 +258,6 @@
     if (!a) return
     // Targets below skipped sections sit at guessed heights until those render; render them all before measuring.
     root.classList.add('cv-off')
-    // The hint leaving the layout moves everything below the hero up, so settle that before measuring the target.
-    if (!done) finishPill()
-    if (hintTimer) {
-      clearTimeout(hintTimer)
-      hideHint()
-    }
     var href = a.getAttribute('href')
     var target = href === '#' ? null : byId(href.slice(1))
     if (href !== '#' && !target) return
