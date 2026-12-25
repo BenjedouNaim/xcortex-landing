@@ -570,7 +570,7 @@ html:not(.cv-off) main > footer {
 .wf-loop, .wf-loop-label { display: none; }
 
 @media (min-width: 1024px) {
-  .wf { margin-top: 4.5rem; }
+  .wf { margin-top: 9rem; }
   .wf-steps { grid-template-columns: repeat(4, 1fr); gap: 2rem; }
   .wf-step { grid-template-columns: 1fr; justify-items: center; text-align: center; gap: 1.5rem; }
   .wf-step:not(:last-child)::before,
@@ -582,8 +582,8 @@ html:not(.cv-off) main > footer {
   .wf-loop { display: block; position: absolute; left: calc(37.5% + 0.25rem); top: -50px; width: 50%; height: 52px; overflow: visible; }
   .wf-loop path { fill: none; stroke: #737373; stroke-width: 1; }
   .wf-loop-label {
-    display: block; position: absolute; left: 62.5%; top: -60px; translate: -50% 0; padding: 0 8px; background: #fff;
-    font-family: var(--font-mono); font-size: 10px; line-height: 14px; color: #737373;
+    display: block; position: absolute; left: 62.5%; top: -58px; translate: -50% 0; padding: 0 10px; background: #fafafa;
+    font-size: 14px; line-height: 20px; color: #525252;
   }
 }
 
