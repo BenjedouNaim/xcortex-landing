@@ -171,7 +171,7 @@
           e.target.classList.toggle('is-off', !e.isIntersecting)
         })
       }, { rootMargin: '200px 0px' })
-      all('[data-flow],[data-sys],[data-map],.arch-stage,#final-cta').forEach(function (el) {
+      all('[data-sys],[data-map]').forEach(function (el) {
         loops.observe(el)
       })
     }
