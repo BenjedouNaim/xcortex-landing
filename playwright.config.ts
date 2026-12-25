@@ -1,16 +1,11 @@
 import { defineConfig, devices } from '@playwright/test'
 
-// `--project=legacy` must not wait for a Next build, and vice versa.
+// `--project=behavior` must not wait for a production build, and vice versa.
 const picked = process.argv
   .find((a) => a.startsWith('--project='))
   ?.slice('--project='.length)
 const wants = (name: string) => !picked || picked === name
 
-const legacyServer = {
-  command: 'pnpm serve:legacy',
-  url: 'http://localhost:4100',
-  reuseExistingServer: true,
-}
 const nextServer = {
   command: 'pnpm build && pnpm start',
   url: 'http://localhost:3000',
@@ -27,7 +22,6 @@ const behaviorServer = {
 
 export default defineConfig({
   testDir: './tests',
-  // No project name in the path: `legacy` writes the baselines, `next` compares against the same files.
   snapshotPathTemplate: '{testDir}/__screenshots__/{arg}{ext}',
   timeout: 90_000, // each test loads the page and walks it top to bottom, slow under load
   fullyParallel: true,
@@ -50,11 +44,6 @@ export default defineConfig({
   },
   projects: [
     {
-      name: 'legacy',
-      testIgnore: 'behavior.spec.ts',
-      use: { baseURL: 'http://localhost:4100' },
-    },
-    {
       name: 'next',
       testIgnore: 'behavior.spec.ts',
       use: { baseURL: 'http://localhost:3000' },
@@ -67,7 +56,6 @@ export default defineConfig({
     },
   ],
   webServer: [
-    ...(wants('legacy') ? [legacyServer] : []),
     ...(wants('next') ? [nextServer] : []),
     ...(wants('behavior') ? [behaviorServer] : []),
   ],

@@ -3,8 +3,8 @@ import Image from 'next/image'
 
 export function Hero() {
   return (
-    <section className="relative flex min-h-[620px] w-full items-center overflow-hidden bg-white pt-32 pb-20 md:pt-40 md:pb-28 lg:min-h-[720px]">
-      <div data-intro-zoom className="pointer-events-none absolute inset-0 z-0">
+    <section className="relative flex w-full items-center overflow-hidden bg-white pt-32 pb-[21rem] md:pt-40 md:pb-[27rem] lg:min-h-[min(100svh,60rem)] lg:pt-28 lg:pb-12">
+      <div data-intro-zoom className="pointer-events-none absolute inset-x-0 bottom-0 z-0 h-[23rem] md:h-[30rem] md:-translate-x-[19%] lg:h-full lg:translate-x-0">
         <Image
           src="/hero.jpg"
           alt=""
@@ -14,32 +14,25 @@ export function Hero() {
           preload
           fetchPriority="high"
           data-scroll-speed="-1.5"
-          className="h-full w-full object-cover object-[75%_center] opacity-90 select-none lg:object-right lg:opacity-100"
+          className="h-full w-full object-cover object-right select-none"
         />
-        <div className="absolute inset-0 bg-linear-to-r from-white via-white/90 to-transparent lg:w-3/5 lg:via-white/70"></div>
-        <div className="absolute inset-0 bg-linear-to-b from-white/90 via-white/40 to-white lg:hidden"></div>
+        {/* Live rings (public/scripts/rings.js). Empty and transparent until the script fades it in over the photo. */}
+        <canvas
+          data-ring="hero"
+          data-scroll-speed="-1.5"
+          aria-hidden="true"
+          className="absolute inset-0 h-full w-full opacity-0"
+        />
+        <div className="absolute inset-y-0 left-0 hidden w-3/5 bg-linear-to-r from-white via-white/70 to-transparent lg:block"></div>
+        <div className="absolute inset-x-0 top-0 h-24 bg-linear-to-b from-white to-transparent lg:hidden"></div>
       </div>
       <div className="relative z-10 mx-auto w-full max-w-7xl px-6">
-        <div className="max-w-2xl text-center lg:text-left">
-          <div
-            data-aura-reveal="fade-up"
-            className="mb-8 inline-flex items-center gap-2 rounded-full border border-neutral-200/80 bg-white/90 px-3.5 py-2 shadow-[0_6px_18px_-12px_rgba(0,0,0,0.15),inset_0_1px_0_white] backdrop-blur-md"
-          >
-            <span className="flex h-7 w-7 items-center justify-center rounded-full border border-neutral-200 bg-linear-to-b from-neutral-100 to-white shadow-[inset_0_1px_0_white]">
-              <Icon
-                icon="solar:cpu-bolt-linear"
-                className="text-base text-neutral-900"
-              />
-            </span>
-            <span className="font-mono text-xs font-medium tracking-[-0.04em] text-neutral-600">
-              XCORTEX / AI · AUTOMATION · ENGINEERING
-            </span>
-          </div>
+        <div className="mx-auto max-w-2xl text-center lg:mx-0 lg:text-left">
           <h1
             data-scroll-speed="0.5"
             data-aura-reveal="fade-up"
             data-aura-delay="100"
-            className="text-[2.75rem] leading-[0.92] font-light tracking-[-0.075em] text-neutral-950 sm:text-[4rem] md:text-[4.8rem] lg:text-[5.6rem] xl:text-[6.2rem]"
+            className="text-[2.75rem] leading-[0.92] font-light tracking-[-0.075em] text-neutral-950 sm:text-[4rem] md:text-[4.8rem] lg:text-[min(5.6rem,13.5svh)] xl:text-[min(6.2rem,13.5svh)]"
             style={{ textShadow: '0 1px 1px rgba(255,255,255,0.8)' }}
           >
             <span className="sr-only">
@@ -55,7 +48,7 @@ export function Hero() {
                 <span id="hero-pill-box" aria-hidden="true"></span>
                 <span
                   id="hero-pill-text"
-                  className="text-[1.4rem] leading-tight font-normal tracking-[-0.04em] whitespace-nowrap sm:text-[2.2rem] md:text-[2.85rem] lg:text-[3.35rem] xl:text-[3.75rem]"
+                  className="text-[1.4rem] leading-tight font-normal tracking-[-0.04em] whitespace-nowrap sm:text-[2.2rem] md:text-[2.85rem] lg:text-[min(3.1rem,7.4svh)] xl:text-[min(3.4rem,7.4svh)]"
                 >
                   For what comes next.
                 </span>
@@ -65,16 +58,14 @@ export function Hero() {
           <p
             data-aura-reveal="fade-up"
             data-aura-delay="200"
-            className="mx-auto mt-6 max-w-xl text-base leading-8 font-light text-neutral-600 md:mt-8 md:text-lg md:leading-7 lg:mx-0"
+            className="mx-auto mt-6 max-w-md text-lg leading-7 font-light text-neutral-600 md:mt-[min(2rem,4svh)] md:text-xl md:leading-8 lg:mx-0"
           >
-            We build AI-powered software, intelligent automation, and production
-            systems that help companies understand more, automate more, and move
-            faster.
+            We build AI software and automation that does real work inside your business.
           </p>
           <div
             data-aura-reveal="fade-up"
             data-aura-delay="300"
-            className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row md:mt-10 lg:justify-start"
+            className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row md:mt-[min(2.5rem,5svh)] lg:justify-start"
           >
             <a
               href="#final-cta"
@@ -84,66 +75,15 @@ export function Hero() {
               <Icon icon="solar:arrow-right-linear" className="text-lg" />
             </a>
             <a
-              href="#systems"
+              href="#system"
               className="inline-flex w-full items-center justify-center gap-2 rounded-full border border-neutral-200 bg-linear-to-b from-white to-neutral-50 px-6 py-3.5 text-sm font-normal text-neutral-700 shadow-[0_4px_12px_rgba(0,0,0,0.05),inset_0_1px_0_white] transition-all duration-300 hover:-translate-y-0.5 hover:from-neutral-50 hover:to-neutral-100 sm:w-auto"
             >
-              Explore our systems
+              See how it works
               <Icon
                 icon="solar:arrow-right-linear"
                 className="text-lg text-neutral-900"
               />
             </a>
-          </div>
-          <div
-            data-aura-reveal="fade-in"
-            data-aura-delay="500"
-            className="mt-8 flex flex-col flex-wrap items-center justify-center gap-3 text-xs font-light text-neutral-500 sm:flex-row lg:justify-start"
-          >
-            <span className="inline-flex items-center gap-2">
-              <Icon
-                icon="solar:cpu-bolt-linear"
-                className="text-base text-neutral-900"
-              />
-              AI-native engineering
-            </span>
-            <span className="hidden h-1 w-1 rounded-full bg-neutral-300 sm:block"></span>
-            <span className="inline-flex items-center gap-2">
-              <Icon
-                icon="solar:server-square-linear"
-                className="text-base text-neutral-900"
-              />
-              Production-ready systems
-            </span>
-            <span className="hidden h-1 w-1 rounded-full bg-neutral-300 sm:block"></span>
-            <span className="inline-flex items-center gap-2">
-              <Icon
-                icon="solar:layers-minimalistic-linear"
-                className="text-base text-neutral-900"
-              />
-              Built around your business
-            </span>
-          </div>
-          <div
-            id="hero-scroll-hint"
-            style={{ transition: 'opacity 0.4s ease, transform 0.4s ease' }}
-            className="mt-10 flex flex-col items-center justify-center gap-2 lg:items-start"
-          >
-            <div className="h-px w-32 overflow-hidden rounded-full bg-neutral-200">
-              <div
-                id="hero-scroll-progress"
-                style={{
-                  width: '100%',
-                  height: '100%',
-                  background: '#171717',
-                  borderRadius: '9999px',
-                  transform: 'scaleX(0)',
-                  transformOrigin: '0 50%',
-                }}
-              ></div>
-            </div>
-            <span className="font-mono text-[10px] font-light tracking-[-0.02em] text-neutral-400">
-              Scroll to reveal
-            </span>
           </div>
         </div>
       </div>
