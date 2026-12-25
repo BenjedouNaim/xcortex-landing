@@ -1,4 +1,4 @@
-// Port of the motion in legacy/main.js: reveal, stagger, principles, active nav, progress hairline, hero pill, anchors, FAQ.
+// Port of the motion in legacy/main.js: reveal, active nav, progress hairline, hero pill, anchors, FAQ.
 // Loaded as a plain deferred script, so it runs at parse time without waiting for React. Anything that edits markup React
 // also renders waits for hydration (afterHydration), because React logs a mismatch if it finds the server HTML already changed.
 ;(function () {
@@ -52,43 +52,49 @@
 
   afterHydration(function () {
     // The inline head script drops the 'js' class if this flag is not set within 3s (AC-14), so a slow or failed
-    // hydration ends in a plain, fully visible page. If that already happened, leave it that way.
+    // hydration ends in a plain, fully visible page.
     w.__motion = 1
-    if (!root.classList.contains('js')) return
 
-    // ── Reveal and stagger containers (legacy 487) ─────────────────────────
-    var reveals = all('[data-aura-reveal],[data-aura-stagger]')
-    var principles = all('.principle-item')
+    // ── Reveals (legacy 487) ───────────────────────────────────────────────
+    var reveals = all('[data-aura-reveal]')
+    var stack = d.querySelector('[data-stack]')
+    var keepPlain = false
     function showAll() {
       reveals.forEach(inview)
-      principles.forEach(function (el) {
-        el.classList.add('is-visible')
+    }
+    // Hydration came after the failsafe: switch motion back on. What is on screen or above keeps its finished look, so
+    // nothing the visitor is reading disappears, collapses or moves.
+    if (!root.classList.contains('js')) {
+      var reached = function (el) {
+        return el && el.getBoundingClientRect().top < w.innerHeight
+      }
+      // Measured before anything changes.
+      keepPlain = reached(stack)
+      var faqOpen = reached(byId('faq'))
+      var steps = d.querySelector('[data-wf]')
+      if (reached(steps)) steps.classList.add('is-done')
+      reveals.filter(reached).forEach(function (el) {
+        inview(el)
+        // A finished drawing stays finished instead of blanking and replaying.
+        el.removeAttribute('data-sys')
+        el.removeAttribute('data-map')
       })
+      if (keepPlain) stack.classList.add('is-tall')
+      if (faqOpen)
+        all('.faq-trigger').forEach(function (b) {
+          // One the visitor closed meanwhile stays closed.
+          if (byId(b.getAttribute('aria-controls')).offsetHeight) setFaq(b, true)
+        })
+      root.classList.add('js')
     }
     if (reduce) {
       showAll()
     } else {
-      watch(reveals, { rootMargin: '0px 0px -12% 0px' }, function (el) {
-        inview(el)
-        if (el.hasAttribute('data-aura-stagger'))
-          all('[data-aura-reveal]', el).forEach(inview)
-      })
+      watch(reveals, { rootMargin: '0px 0px -12% 0px' }, inview)
       // AC-14: the head script only knows this file ran. If the observer never reports, show everything.
       setTimeout(function () {
         if (!anyObserverFired) showAll()
       }, 3000)
-    }
-
-    // ── Principles cascade (legacy 624) ────────────────────────────────────
-    var list = byId('principles-list')
-    if (list && !reduce) {
-      watch([list], { threshold: 0.2 }, function () {
-        principles.forEach(function (el, i) {
-          setTimeout(function () {
-            el.classList.add('is-visible')
-          }, i * 110)
-        })
-      })
     }
 
     // ── Looping scenes pause off screen ───────────────────────────────────
