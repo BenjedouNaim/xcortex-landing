@@ -150,39 +150,6 @@ nav a[data-nav-link].is-active::after {
   transform: translateX(-100%);
 }
 
-:target {
-  scroll-margin-top: 7.5rem;
-}
-
-@keyframes auraFinalFloatOne {
-  0%,
-  100% {
-    transform: translateY(0) rotate(-5deg);
-  }
-
-  50% {
-    transform: translateY(-10px) rotate(-3deg);
-  }
-}
-
-@keyframes auraFinalFloatTwo {
-  0%,
-  100% {
-    transform: translateY(0) rotate(5deg);
-  }
-
-  50% {
-    transform: translateY(10px) rotate(3deg);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .animate-\[auraFinalFloatOne_5\.5s_ease-in-out_infinite\],
-  .animate-\[auraFinalFloatTwo_6\.25s_ease-in-out_infinite\] {
-    animation: none;
-  }
-}
-
 /* Skip style, layout and paint work for the sections below the first two until they near the viewport (cuts the first
    layout pass). Their heights are guesses until rendered, so anchor clicks, hash loads and reloads add .cv-off to render them all. */
 html:not(.cv-off) main > section:nth-of-type(n + 3),
