@@ -83,7 +83,7 @@ test.describe('with motion', () => {
       .toBeGreaterThan(0)
   })
 
-  test('4. a nav link lands 120px below the top', async ({ page }) => {
+  test('4. a nav link lands the section at the top of the screen', async ({ page }) => {
     await page.goto('/')
     await waitMotion(page)
     await waitLenis(page)
@@ -96,7 +96,7 @@ test.describe('with motion', () => {
             const top = document
               .getElementById('systems')!
               .getBoundingClientRect().top
-            return Math.abs(top - 120) <= 10
+            return Math.abs(top) <= 10
           }),
         { timeout: 3000 },
       )
