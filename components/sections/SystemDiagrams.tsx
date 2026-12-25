@@ -1,5 +1,5 @@
-// Small looping diagrams for the Systems cards (globals.css, "Systems diagrams").
-// Every diagram is drawn in its finished state; with motion allowed and the card in view, one shared 6s loop
+// Small looping diagrams for the "What we build" rows (globals.css, "Systems diagrams").
+// Every diagram is drawn in its finished state; with motion allowed and the row in view, one shared 6s loop
 // replays it: data-s="1..5" marks the step an element appears at, data-r="1..4" the window a comet runs in.
 import type { ReactNode } from 'react'
 
@@ -41,7 +41,7 @@ export function Understand() {
         return (
           <g key={y} data-s={i + 2}>
             <path className="sys-wire" d={`M124 ${y}C148 ${y} 146 ${fy} 168 ${fy}`} />
-            <rect className="sys-chip" x="168" y={fy - 10} width="80" height="20" rx="10" />
+            <rect className="sys-chip" x="168" y={fy - 10} width="88" height="20" rx="10" />
             <circle className="sys-dot" cx="180" cy={fy} r="3" />
             <text className="sys-mono" x="189" y={fy + 3}>
               {fields[i]}
@@ -136,67 +136,6 @@ export function Build() {
       <g data-s={5}>
         <Check x={130} y={91} s={1.4} />
       </g>
-    </Box>
-  )
-}
-
-export function Connect() {
-  const sats = [
-    { x: 236, y: 70, t: 'API' },
-    { x: 192, y: 112, t: 'CRM' },
-    { x: 88, y: 112, t: 'ERP' },
-    { x: 44, y: 70, t: 'DB' },
-    { x: 88, y: 28, t: 'Mail' },
-    { x: 192, y: 28, t: 'Docs' },
-  ]
-  return (
-    <Box>
-      <ellipse className="sys-orbit" cx="140" cy="70" rx="96" ry="42" />
-      {sats.map((s, i) => {
-        const d = `M140 70L${s.x} ${s.y}`
-        return (
-          <g key={s.t}>
-            <path className="sys-wire sys-faint" d={d} />
-            <Comet r={(i % 4) + 1} d={i % 2 ? d : `M${s.x} ${s.y}L140 70`} />
-          </g>
-        )
-      })}
-      {sats.map((s) => (
-        <g key={s.t}>
-          <rect className="sys-paper" x={s.x - 17} y={s.y - 10} width="34" height="20" rx="7" />
-          <text className="sys-mono" x={s.x} y={s.y + 3} textAnchor="middle">
-            {s.t}
-          </text>
-        </g>
-      ))}
-      <circle className="sys-halo" cx="140" cy="70" r="17" />
-      <circle className="sys-ink" cx="140" cy="70" r="17" />
-      <path className="sys-star" d="M140 62c.6 4.9 2.5 6.9 8 8-5.5 1.1-7.4 3.1-8 8-.6-4.9-2.5-6.9-8-8 5.5-1.1 7.4-3.1 8-8Z" />
-    </Box>
-  )
-}
-
-export function Evolve() {
-  const pts = [
-    [104, 88, 'v1'],
-    [184, 58, 'v2'],
-    [256, 28, 'v3'],
-  ] as const
-  return (
-    <Box>
-      {[30, 60, 90, 118].map((y) => (
-        <path key={y} className="sys-wire sys-faint" d={`M24 ${y}H260`} />
-      ))}
-      <path className="sys-wire sys-dash" d="M24 108C90 104 160 100 260 96" />
-      <path className="sys-trend" d="M24 110C58 108 80 90 104 88S152 62 184 58 232 32 256 28" pathLength={100} />
-      {pts.map(([x, y, t], i) => (
-        <g key={t} data-s={[2, 4, 5][i]}>
-          <circle className="sys-ink" cx={x} cy={y} r="4.5" />
-          <text className="sys-mono" x={x} y={y - 10} textAnchor="middle">
-            {t}
-          </text>
-        </g>
-      ))}
     </Box>
   )
 }
