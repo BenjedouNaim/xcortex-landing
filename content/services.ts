@@ -1,6 +1,8 @@
+// `summary` is the line on the page; `description` feeds the JSON-LD Service entries.
 export const services = [
   {
-    name: 'Document Intelligence',
+    name: 'Document intelligence',
+    summary: 'Invoices, contracts and forms, read and turned into data you can use.',
     description:
       'Turn unstructured documents into searchable knowledge, structured data, and actionable information.',
   },
