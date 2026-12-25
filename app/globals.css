@@ -1,4 +1,6 @@
 @import 'tailwindcss';
+/* The old site's markup would otherwise add its utilities to this build. */
+@source not '../legacy';
 
 @theme inline {
   /* Plain family names, so next/font's size-adjusted fallback faces never draw the arrow glyph (missing from the latin subset) wider than legacy. */
