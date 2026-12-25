@@ -13,7 +13,8 @@ export const services = [
       'Build systems that understand context, use tools, make decisions, and complete multi-step tasks.',
   },
   {
-    name: 'Intelligent Automation',
+    name: 'Automation',
+    summary: 'The repetitive steps between your systems, done without a hand-off.',
     description:
       'Connect AI to existing workflows so repetitive operations can happen automatically.',
   },
