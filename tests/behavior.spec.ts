@@ -7,12 +7,11 @@ const boxTransform = (page: Page) =>
 // motion.js sets window.__motion once React has hydrated and it has taken over the page.
 const waitMotion = (page: Page) =>
   page.waitForFunction(() => '__motion' in window, null, { timeout: 15_000 })
-// The pill's finished state: progress line full (set for the animated, hash and reduced-motion paths alike).
+// The pill's finished state (the animated, hash and reduced-motion paths all end here).
 const waitPillDone = (page: Page) =>
   page.waitForFunction(
     () =>
-      document.getElementById('hero-scroll-progress')?.style.transform ===
-      'scaleX(1)',
+      document.getElementById('hero-pill-box')?.style.willChange === 'auto',
     null,
     { timeout: 15_000 },
   )
@@ -58,12 +57,6 @@ test.describe('with motion', () => {
     for (let i = 1; i < samples.length; i++)
       expect(samples[i]).toBeGreaterThanOrEqual(samples[i - 1] - 0.01)
     expect(await boxTransform(page)).toBe('translateX(0%)')
-    expect(
-      await page
-        .locator('#hero-scroll-progress')
-        .evaluate((e) => e.style.transform),
-    ).toBe('scaleX(1)')
-    await expect(page.locator('#hero-scroll-hint')).toBeHidden()
   })
 
   test('2. scrolling is never blocked: a 50px wheel at t=0 scrolls', async ({
@@ -271,7 +264,7 @@ test.describe('failsafe without motion.js', () => {
 })
 
 test.describe('missing pill markup', () => {
-  test('16. without the pill elements the pill code does nothing and throws nothing', async ({
+  test('16. without the pill element the pill code does nothing and throws nothing', async ({
     page,
   }) => {
     const errors: string[] = []
@@ -279,15 +272,15 @@ test.describe('missing pill markup', () => {
     await page.addInitScript(() => {
       // Rename instead of removing: a missing node would make React regenerate the tree.
       new MutationObserver(() => {
-        const hint = document.getElementById('hero-scroll-hint')
-        if (hint) hint.id = 'renamed-hint'
+        const box = document.getElementById('hero-pill-box')
+        if (box) box.id = 'renamed-box'
       }).observe(document, { childList: true, subtree: true })
     })
     await page.goto('/')
     await waitLenis(page)
     await page.waitForTimeout(2000)
     expect(errors).toEqual([])
-    expect(await boxTransform(page)).toBe('') // never touched
+    expect(await page.locator('#renamed-box').evaluate((e) => e.style.transform)).toBe('') // never touched
     await page.mouse.wheel(0, 300)
     await expect.poll(() => scrollY(page)).toBeGreaterThan(0)
   })
@@ -296,16 +289,12 @@ test.describe('missing pill markup', () => {
 test.describe('reduced motion', () => {
   test.use({ reducedMotion: 'reduce' })
 
-  test('6. pill final at once with the hint kept, no smooth scroll, no parallax, everything visible', async ({
+  test('6. pill final at once, no smooth scroll, no parallax, everything visible', async ({
     page,
   }) => {
     await page.goto('/')
     await waitPillDone(page)
     expect(await boxTransform(page)).toBe('translateX(0%)')
-    await expect(page.locator('#hero-scroll-hint')).toBeVisible()
-    await page.waitForTimeout(800) // the hint must stay, not fade out
-    await expect(page.locator('#hero-scroll-hint')).toBeVisible()
-    await expect(page.locator('#hero-scroll-hint')).toHaveCSS('opacity', '1')
     expect(await page.evaluate(() => '__lenis' in window)).toBe(false)
     const opacities = await page.evaluate(() =>
       [...document.querySelectorAll('[data-aura-reveal]')].map(
@@ -415,9 +404,7 @@ test.describe('intro loader', () => {
     await page.waitForTimeout(400)
     expect(await scrollY(page)).toBe(0)
     // Breaks if the pill starts behind the loader instead of after it.
-    expect(
-      await page.locator('#hero-scroll-progress').evaluate((e) => e.style.transform),
-    ).not.toBe('scaleX(1)')
+    expect(await boxTransform(page)).toBe('')
 
     await page.locator('#xl-root').click({ position: { x: 20, y: 200 } })
     await expect(html).not.toHaveClass(/\bintro\b/, { timeout: 4000 })
