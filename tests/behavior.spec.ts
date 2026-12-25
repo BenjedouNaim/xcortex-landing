@@ -126,10 +126,10 @@ test.describe('with motion', () => {
     await waitMotion(page)
     await waitLenis(page)
     await expect(page.locator('nav a[data-nav-link].is-active')).toHaveCount(0)
-    await page.locator('nav a[data-nav-section="solutions"]').click()
+    await page.locator('nav a[data-nav-section="workflow"]').click()
     const active = page.locator('nav a[data-nav-link].is-active')
     await expect(active).toHaveCount(1)
-    await expect(active).toHaveAttribute('data-nav-section', 'solutions')
+    await expect(active).toHaveAttribute('data-nav-section', 'workflow')
   })
 
   test('11. parallax moves the hero image and h1 on desktop', async ({
