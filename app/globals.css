@@ -658,4 +658,12 @@ html:not(.cv-off) main > footer {
 /* First layer at the bottom, like the rings. */
 .stack-list { display: flex; flex-direction: column-reverse; gap: 1.5rem; margin-top: 2.5rem; }
 .stack-item p { color: #a3a3a3; }
+@media (min-width: 1024px) {
+  .stack-pin { grid-template-columns: 1fr 1.1fr; gap: 3rem; align-items: center; min-height: 100svh; padding-block: 6rem 2rem; }
+  .stack-view { height: 100%; min-height: 24rem; }
+  /* Sized by the window's height as well as its width, so the pinned screen also fits a short laptop window. */
+  .stack-title { font-size: clamp(2rem, min(4.4vw, 7.2svh), 3.75rem); }
+  .stack-list { gap: clamp(0.6rem, 2.4svh, 1.5rem); margin-top: clamp(1.1rem, 4svh, 2.5rem); }
+  .stack-name { font-size: clamp(1.2rem, 2.9svh, 1.5rem); line-height: 1.3; }
+}
 }
