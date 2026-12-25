@@ -184,10 +184,22 @@
       return a.getAttribute('data-nav-section')
     })
     var maxScroll = 0
+    // The pinned system scene: its first stretch opens the rings (rings.js), then each layer gets an equal share.
+    var stackTop = 0
+    var stackRun = 0
     var sectionTops = []
     var lastActive = null
     function measure() {
       maxScroll = root.scrollHeight - w.innerHeight
+      if (stack) {
+        // Pinned content taller than the screen (large text, a very short window) would be cut off: show the plain version.
+        var pin = stack.querySelector('.stack-pin')
+        stack.classList.remove('is-tall')
+        if (keepPlain || pin.scrollHeight > pin.clientHeight + 1) stack.classList.add('is-tall')
+        stackTop = stack.getBoundingClientRect().top + (w.scrollY || 0)
+        // 0 when the stylesheet does not pin the scene (short windows, .is-tall).
+        stackRun = getComputedStyle(pin).position === 'sticky' ? stack.offsetHeight - w.innerHeight : 0
+      }
       sectionTops = navSections.map(function (id) {
         var el = byId(id)
         return el ? el.getBoundingClientRect().top + (w.scrollY || 0) : Infinity
@@ -197,6 +209,13 @@
       var y = w.scrollY || 0
       if (progress && maxScroll > 0)
         progress.style.transform = 'scaleX(' + Math.min(y / maxScroll, 1).toFixed(4) + ')'
+      // Only while pinned; otherwise there is no data-step, every layer stays lit and rings.js holds the open pose.
+      if (stack && !stackRun) delete stack.dataset.step
+      else if (stack) {
+        var p = (y - stackTop) / stackRun
+        var step = String(Math.max(0, Math.min(4, Math.floor((p - 0.16) / 0.2) + 1)))
+        if (stack.dataset.step !== step) stack.dataset.step = step
+      }
       var active = ''
       navSections.forEach(function (id, i) {
         if (sectionTops[i] - y <= 160) active = id
