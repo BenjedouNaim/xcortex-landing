@@ -328,6 +328,30 @@ test.describe('late hydration on a phone, already scrolled', () => {
     })
 })
 
+test('19. wire comets run on screen and every loop pauses off screen', async ({ page }) => {
+  await page.goto('/#systems') // a hash load turns content-visibility off, so only .is-off can pause the loops
+  await waitMotion(page)
+  const row = page.locator('[data-sys]', { has: page.locator('.sys-comet') }).first()
+  await row.scrollIntoViewIfNeeded()
+  await expect(row).toHaveClass(/is-inview/)
+  const comet = () =>
+    row.locator('.sys-comet').first().evaluate((e) => {
+      const c = getComputedStyle(e)
+      return [c.animationName.startsWith('sys-r'), c.animationDuration, c.animationPlayState]
+    })
+  await expect.poll(comet).toEqual([true, '6s', 'running'])
+  await page.evaluate(() => window.scrollTo(0, 0))
+  await expect(row).toHaveClass(/is-off/)
+  expect(
+    await row.evaluate((e) =>
+      [...e.querySelectorAll('*')].filter((n) => {
+        const c = getComputedStyle(n)
+        return c.animationName !== 'none' && c.animationPlayState !== 'paused'
+      }).length,
+    ),
+  ).toBe(0)
+})
+
 test.describe('missing pill markup', () => {
   test('16. without the pill element the pill code does nothing and throws nothing', async ({
     page,
