@@ -7,7 +7,8 @@ export const services = [
       'Turn unstructured documents into searchable knowledge, structured data, and actionable information.',
   },
   {
-    name: 'AI Agents',
+    name: 'AI agents',
+    summary: 'They use your tools, follow your rules, and ask a person when they should.',
     description:
       'Build systems that understand context, use tools, make decisions, and complete multi-step tasks.',
   },
